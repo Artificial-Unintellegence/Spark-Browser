@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Spark</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 58px;
+      overflow: hidden;
+      background: #0b0f17;
+      color: #e2e8f0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .chrome {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 58px;
+      background: #0b0f17;
+      border-bottom: 1px solid #263248;
+    }
+
+    /* Row 1: Tab Strip (~30px) */
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 4px 0 6px;
+      gap: 5px;
+      background: #0b0f17;
+      border-bottom: 1px solid #172030;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 21px;
+      padding: 0 8px 0 6px;
+      border-radius: 6px;
+      background: #16263b;
+      border: 1px solid #223b5c;
+      color: #38bdf8;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
+    }
+
+    .brand-pill svg {
+      width: 12px;
+      height: 12px;
+      fill: #38bdf8;
+    }
+
+    .tabs-scroll {
+      display: flex;
+      align-items: flex-end;
+      height: 30px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex: 1;
+      min-width: 0;
+      padding-top: 4px;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 25px;
+      min-width: 72px;
+      max-width: 168px;
+      padding: 0 6px 0 8px;
+      border-radius: 6px 6px 0 0;
+      background: #0f141e;
+      color: #94a3b8;
+      border: 1px solid #1b2436;
+      border-bottom: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab:hover {
+      background: #141c2b;
+      color: #cbd5e1;
+    }
+
+    .tab.active {
+      background: #1a2232;
+      color: #f8fafc;
+      border-color: #263248;
+    }
+
+    .tab.sleeping {
+      background: #0f2422;
+      color: #a7f3d0;
+      border-color: #1c443f;
+    }
+
+    .tab.sleeping:hover {
+      background: #132d2a;
+      color: #d1fae5;
+    }
+
+    .tab-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: #64748b;
+    }
+
+    .tab.active .tab-icon {
+      color: #38bdf8;
+    }
+
+    .tab.sleeping .tab-icon {
+      color: #34d399;
+    }
+
+    .tab-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    .tab-loading-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .tab.loading .tab-icon {
+      display: none;
+    }
+
+    .tab.loading .tab-loading-dot {
+      display: inline-block;
+    }
+
+    .tab-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+
+    .tab-idle {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0 4px;
+      height: 14px;
+      line-height: 14px;
+      border-radius: 4px;
+      background: #153632;
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    .tab-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-close:hover {
+      background: #263248;
+      color: #f8fafc;
+    }
+
+    .new-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .new-tab-btn:hover {
+      background: #182030;
+      border-color: #263248;
+      color: #f8fafc;
+    }
+
+    .drag-spacer {
+      flex: 1;
+      min-width: 16px;
+      height: 100%;
+    }
+
+    .right-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .env-tag {
+      height: 20px;
+      line-height: 18px;
+      padding: 0 7px;
+      border-radius: 5px;
+      background: #111722;
+      border: 1px solid #263248;
+      color: #64748b;
+      font-size: 10.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .win-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 21px;
+      border: 1px solid #1e283b;
+      border-radius: 5px;
+      background: #111722;
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .win-btn:hover {
+      background: #182030;
+      border-color: #263248;
+      color: #f8fafc;
+    }
+
+    .win-btn.close {
+      background: #23141b;
+      border-color: #3f202c;
+      color: #f87171;
+    }
+
+    .win-btn.close:hover {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    /* Row 2: Navigation & Omnibox (~28px) */
+    .nav-strip {
+      display: flex;
+      align-items: center;
+      height: 27px;
+      padding: 0 6px;
+      gap: 5px;
+      background: #111722;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 21px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #182030;
+      border-color: #263248;
+      color: #f8fafc;
+    }
+
+    .nav-btn:disabled {
+      color: #475569;
+      cursor: default;
+    }
+
+    .nav-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .omnibox-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 21px;
+      background: #0a0e14;
+      border: 1px solid #2b3548;
+      border-radius: 10px;
+      padding: 0 9px;
+      min-width: 140px;
+    }
+
+    .omnibox-wrap:focus-within {
+      border-color: #38bdf8;
+    }
+
+    .lock-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    .lock-icon.internal {
+      color: #38bdf8;
+    }
+
+    .lock-icon.insecure {
+      color: #94a3b8;
+    }
+
+    .lock-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    #omnibox {
+      width: 100%;
+      height: 17px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 11.5px;
+    }
+
+    #omnibox::placeholder {
+      color: #64748b;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-ads {
+      background: #102a24;
+      color: #34d399;
+      border: 1px solid #1d4a3f;
+    }
+
+    .pill-ads svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    .pill-ram {
+      background: #182030;
+      color: #e2e8f0;
+      border: 1px solid #263248;
+    }
+
+    .ram-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <div class="tab-strip" id="tab-strip">
+      <div class="brand-pill" title="Spark Browser">
+        <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        <span>Spark</span>
+      </div>
+
+      <div class="tabs-scroll" id="tabs-scroll">
+        <button class="new-tab-btn" id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
+        <div class="drag-spacer" id="drag-spacer"></div>
+      </div>
+
+      <div class="right-meta">
+        <span class="env-tag">1024×600 · Win7</span>
+        <button class="win-btn" id="btn-min" title="Minimize">—</button>
+        <button class="win-btn" id="btn-max" title="Maximize / Restore">□</button>
+        <button class="win-btn close" id="btn-close" title="Close Spark">✕</button>
+      </div>
+    </div>
+
+    <div class="nav-strip">
+      <button class="nav-btn" id="btn-back" title="Back (Alt+Left)" disabled>
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <button class="nav-btn" id="btn-reload" title="Reload (F5)">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+      <button class="nav-btn" id="btn-home" title="Home (spark://newtab)">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </button>
+
+      <div class="omnibox-wrap">
+        <span class="lock-icon internal" id="lock-icon">
+          <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        </span>
+        <input id="omnibox" type="text" spellcheck="false" autocomplete="off"
+               placeholder="Search Google or enter URL (Ctrl+L)..." />
+      </div>
+
+      <div class="pill pill-ads" id="ad-pill" title="Blocked Ads & Trackers">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        <span id="ad-count">0</span>
+      </div>
+
+      <div class="pill pill-ram" id="ram-pill" title="Total Spark Working Set RAM">
+        <span class="ram-dot"></span>
+        <span id="ram-mb">0 MB</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabsScroll = document.getElementById("tabs-scroll");
+      const dragSpacer = document.getElementById("drag-spacer");
+      const newTabBtn = document.getElementById("btn-new-tab");
+      const minBtn = document.getElementById("btn-min");
+      const maxBtn = document.getElementById("btn-max");
+      const closeBtn = document.getElementById("btn-close");
+      const backBtn = document.getElementById("btn-back");
+      const reloadBtn = document.getElementById("btn-reload");
+      const homeBtn = document.getElementById("btn-home");
+      const lockIcon = document.getElementById("lock-icon");
+      const omnibox = document.getElementById("omnibox");
+      const adCountEl = document.getElementById("ad-count");
+      const ramMbEl = document.getElementById("ram-mb");
+
+      const LOCK_SVG = '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>';
+      const SPARK_SVG = '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
+      const GLOBE_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A8.007 8.007 0 015.07 16zm2.95-8H5.07a8.007 8.007 0 014.33-3.56A15.65 15.65 0 008.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.26 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>';
+      const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/></svg>';
+
+      function bridge() {
+        return window.spark || null;
+      }
+
+      newTabBtn.addEventListener("click", function () {
+        if (bridge()) bridge().newTab("spark://newtab");
+      });
+
+      minBtn.addEventListener("click", function () {
+        if (bridge()) bridge().minimizeWindow();
+      });
+
+      maxBtn.addEventListener("click", function () {
+        if (bridge()) bridge().maximizeWindow();
+      });
+
+      closeBtn.addEventListener("click", function () {
+        if (bridge()) bridge().closeWindow();
+      });
+
+      dragSpacer.addEventListener("mousedown", function (e) {
+        if (e.button === 0 && bridge()) {
+          bridge().startDrag();
+        }
+      });
+
+      dragSpacer.addEventListener("dblclick", function () {
+        if (bridge()) bridge().maximizeWindow();
+      });
+
+      backBtn.addEventListener("click", function () {
+        if (bridge()) bridge().goBack();
+      });
+
+      reloadBtn.addEventListener("click", function () {
+        if (bridge()) bridge().reload();
+      });
+
+      homeBtn.addEventListener("click", function () {
+        if (bridge()) bridge().goHome();
+      });
+
+      omnibox.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = omnibox.value;
+          omnibox.blur();
+          if (bridge()) bridge().navigate(val);
+        }
+      });
+
+      omnibox.addEventListener("focus", function () {
+        omnibox.select();
+      });
+
+      window.focusOmnibox = function () {
+        omnibox.focus();
+        omnibox.select();
+      };
+
+      function updateSecurityIcon(url) {
+        if (!url || url.indexOf("spark://") === 0) {
+          lockIcon.className = "lock-icon internal";
+          lockIcon.innerHTML = SPARK_SVG;
+        } else if (url.indexOf("https://") === 0) {
+          lockIcon.className = "lock-icon";
+          lockIcon.innerHTML = LOCK_SVG;
+        } else {
+          lockIcon.className = "lock-icon insecure";
+          lockIcon.innerHTML = GLOBE_SVG;
+        }
+      }
+
+      window.updateBrowserUI = function (state) {
+        if (!state) return;
+
+        backBtn.disabled = !state.canGoBack;
+        adCountEl.textContent = String(state.blockedCount || 0);
+        ramMbEl.textContent = String(state.ramMB || 0) + " MB";
+        maxBtn.textContent = state.isMaximized ? "❐" : "□";
+
+        if (document.activeElement !== omnibox) {
+          omnibox.value = state.activeUrl || "";
+        }
+        updateSecurityIcon(state.activeUrl || "");
+
+        while (tabsScroll.firstChild && tabsScroll.firstChild !== newTabBtn) {
+          tabsScroll.removeChild(tabsScroll.firstChild);
+        }
+
+        const tabs = Array.isArray(state.tabs) ? state.tabs : [];
+        for (let i = 0; i < tabs.length; i++) {
+          const t = tabs[i];
+          const el = document.createElement("div");
+          el.className = "tab" +
+            (t.isActive ? " active" : "") +
+            (t.isSleeping ? " sleeping" : "") +
+            (t.isLoading ? " loading" : "");
+          el.title = (t.title || "") +
+            (t.isSleeping ? " (Sleeping " + (t.idleMinutes || 2) + "m - click to wake)" : "");
+
+          const iconSpan = document.createElement("span");
+          iconSpan.className = "tab-icon";
+          if (t.isSleeping) {
+            iconSpan.innerHTML = MOON_SVG;
+          } else if (t.url && t.url.indexOf("spark://") === 0) {
+            iconSpan.innerHTML = SPARK_SVG;
+          } else {
+            iconSpan.innerHTML = GLOBE_SVG;
+          }
+          el.appendChild(iconSpan);
+
+          const dot = document.createElement("span");
+          dot.className = "tab-loading-dot";
+          el.appendChild(dot);
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "tab-title";
+          titleSpan.textContent = t.title || "New Tab";
+          el.appendChild(titleSpan);
+
+          if (t.isSleeping) {
+            const idleBadge = document.createElement("span");
+            idleBadge.className = "tab-idle";
+            idleBadge.textContent = String(t.idleMinutes || 2) + "m";
+            el.appendChild(idleBadge);
+          }
+
+          const tabCloseBtn = document.createElement("button");
+          tabCloseBtn.className = "tab-close";
+          tabCloseBtn.title = "Close Tab (Ctrl+W)";
+          tabCloseBtn.textContent = "×";
+          tabCloseBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (bridge()) bridge().closeTab(t.id);
+          });
+          el.appendChild(tabCloseBtn);
+
+          el.addEventListener("click", function () {
+            if (bridge()) bridge().selectTab(t.id);
+          });
+
+          tabsScroll.insertBefore(el, newTabBtn);
+        }
+      };
+
+      document.addEventListener("DOMContentLoaded", function () {
+        if (bridge()) bridge().requestState();
+      });
+    })();
+  </script>
+</body>
+</html>

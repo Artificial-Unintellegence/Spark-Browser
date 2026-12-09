@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>New Tab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0b0f17;
+      color: #e2e8f0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+
+    .page {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 20px 10px 20px;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: #111722;
+      border: 1px solid #263248;
+      color: #94a3b8;
+      font-size: 11.5px;
+    }
+
+    .top-pill strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .top-pill a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      padding-left: 4px;
+      border-left: 1px solid #263248;
+    }
+
+    .top-pill a:hover {
+      text-decoration: underline;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .stat-sleep {
+      background: #0f2422;
+      border: 1px solid #1e4640;
+      color: #34d399;
+    }
+
+    .stat-ram {
+      background: #182030;
+      border: 1px solid #263248;
+      color: #38bdf8;
+    }
+
+    /* Center hero */
+    .center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: auto 0;
+      padding: 12px 0;
+    }
+
+    .wordmark {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 20px;
+      user-select: none;
+    }
+
+    .g-blue { color: #4285f4; }
+    .g-red { color: #ea4335; }
+    .g-yellow { color: #fbbc05; }
+    .g-green { color: #34a853; }
+
+    .search-box {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 21px;
+      background: #111722;
+      border: 1px solid #263248;
+      margin-bottom: 14px;
+    }
+
+    .search-box:focus-within {
+      border-color: #38bdf8;
+      background: #141b29;
+    }
+
+    .search-box svg {
+      width: 16px;
+      height: 16px;
+      fill: #64748b;
+      flex-shrink: 0;
+    }
+
+    #search-input {
+      flex: 1;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    #search-input::placeholder {
+      color: #64748b;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .action-btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 7px;
+      background: #182030;
+      border: 1px solid #263248;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: #1f2a3f;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* Quick-launch cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 165px));
+      gap: 12px;
+      width: 100%;
+      max-width: 700px;
+      justify-content: center;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #111722;
+      border: 1px solid #263248;
+      text-decoration: none;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      background: #182030;
+      border-color: #38bdf8;
+    }
+
+    .card-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .ic-hn { background: #3b2010; color: #fb923c; border: 1px solid #6b3416; }
+    .ic-mdn { background: #10253f; color: #38bdf8; border: 1px solid #1e426f; }
+    .ic-wiki { background: #1e2430; color: #e2e8f0; border: 1px solid #354156; }
+    .ic-gh { background: #211a3b; color: #a78bfa; border: 1px solid #3c2e6b; }
+
+    .card-meta {
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid #172030;
+      color: #64748b;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="top-bar">
+      <div class="top-pill">
+        <span>Homepage: <strong>spark://newtab</strong> · Lite mode</span>
+        <a href="https://google.com">Open google.com</a>
+      </div>
+
+      <div class="status-group">
+        <div class="stat-pill stat-sleep" id="pill-sleep">🌙 <span id="sleep-count">0</span> sleeping</div>
+        <div class="stat-pill stat-ram" id="pill-ram">⚡ <span id="ram-used">0</span> / 500 MB</div>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="wordmark" aria-label="Google">
+        <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+      </div>
+
+      <form class="search-box" id="search-form">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="search-input" type="text" autofocus autocomplete="off" spellcheck="false"
+               placeholder="Search Google or type a URL" />
+      </form>
+
+      <div class="btn-row">
+        <button class="action-btn" id="btn-search" type="button">Google Search</button>
+        <button class="action-btn" id="btn-lucky" type="button">I'm Feeling Lucky</button>
+      </div>
+
+      <div class="cards">
+        <a class="card" href="https://news.ycombinator.com">
+          <div class="card-icon ic-hn">Y</div>
+          <div class="card-meta">
+            <div class="card-title">Hacker News</div>
+            <div class="card-sub">~44 MB</div>
+          </div>
+        </a>
+        <a class="card" href="https://developer.mozilla.org">
+          <div class="card-icon ic-mdn">M</div>
+          <div class="card-meta">
+            <div class="card-title">MDN Web Docs</div>
+            <div class="card-sub">~56 MB</div>
+          </div>
+        </a>
+        <a class="card" href="https://en.wikipedia.org">
+          <div class="card-icon ic-wiki">W</div>
+          <div class="card-meta">
+            <div class="card-title">Wikipedia</div>
+            <div class="card-sub">~38 MB</div>
+          </div>
+        </a>
+        <a class="card" href="https://github.com">
+          <div class="card-icon ic-gh">GH</div>
+          <div class="card-meta">
+            <div class="card-title">GitHub</div>
+            <div class="card-sub">~62 MB</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Chrome height: 58px / 60px max · Active tabs: <span id="active-tabs">1</span></span>
+      <span>C++ filter list active · 0 JS overhead</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById("search-form");
+      const input = document.getElementById("search-input");
+      const searchBtn = document.getElementById("btn-search");
+      const luckyBtn = document.getElementById("btn-lucky");
+      const sleepCountEl = document.getElementById("sleep-count");
+      const ramUsedEl = document.getElementById("ram-used");
+      const activeTabsEl = document.getElementById("active-tabs");
+
+      function resolveTarget(raw, lucky) {
+        const text = (raw || "").trim();
+        if (!text) {
+          return "https://google.com";
+        }
+        const lower = text.toLowerCase();
+        if (lower.startsWith("http://") || lower.startsWith("https://") ||
+            lower.startsWith("spark://") || lower.startsWith("file://")) {
+          return text;
+        }
+        if (text.indexOf(" ") === -1 &&
+            (text.indexOf(".") !== -1 || lower.startsWith("localhost"))) {
+          return (lower.startsWith("localhost") ? "http://" : "https://") + text;
+        }
+        return "https://www.google.com/search?q=" + encodeURIComponent(text) +
+          (lucky ? "&btnI=I" : "");
+      }
+
+      function go(lucky) {
+        window.location.href = resolveTarget(input.value, lucky);
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        go(false);
+      });
+
+      searchBtn.addEventListener("click", function () {
+        go(false);
+      });
+
+      luckyBtn.addEventListener("click", function () {
+        go(true);
+      });
+
+      window.updateSparkNewTab = function (telemetry) {
+        if (!telemetry) return;
+        sleepCountEl.textContent = String(telemetry.sleepingCount || 0);
+        ramUsedEl.textContent = String(telemetry.ramMB || 0);
+        activeTabsEl.textContent = String(telemetry.activeTabs || 1);
+      };
+    })();
+  </script>
+</body>
+</html>

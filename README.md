@@ -1,61 +1,58 @@
 <div align="center">
 
-# ⚡ Spark Browser
+<img src="docs/banner.png" alt="Spark Browser Banner" width="100%">
 
-**Modern speed on minimal hardware.**  
-A featherweight, native **C++17 & CEF 109** web browser featuring a **58px midnight-navy UI**, **zero-overhead C++ ad blocking**, and **automatic tab sleeping**—engineered to make low-RAM Windows 7 (32-bit) and Linux machines fly.
-
-<p>
-  <code>⚡ C++17</code> &nbsp;•&nbsp;
-  <code>🌐 CEF 109 (Chromium)</code> &nbsp;•&nbsp;
-  <code>🪟 Windows 7 – 11 (x86)</code> &nbsp;•&nbsp;
-  <code>🧠 &lt; 500 MB RAM</code> &nbsp;•&nbsp;
-  <code>🛡️ Native AdBlocker</code>
-</p>
+<br><br>
 
 <p>
-  <a href="#-features"><b>Features</b></a> &nbsp;|&nbsp;
-  <a href="#-why-spark"><b>Benchmarks</b></a> &nbsp;|&nbsp;
-  <a href="#-quick-start"><b>Quick Start</b></a> &nbsp;|&nbsp;
-  <a href="#%EF%B8%8F-keyboard-shortcuts"><b>Shortcuts</b></a> &nbsp;|&nbsp;
-  <a href="#-building-from-source"><b>Build</b></a>
+  <a href="https://github.com"><b>⬇️ Download Latest Release (Windows x86)</b></a> &nbsp;&bull;&nbsp;
+  <a href="#-ui-preview"><b>UI Preview</b></a> &nbsp;&bull;&nbsp;
+  <a href="#-architecture--features"><b>Features</b></a> &nbsp;&bull;&nbsp;
+  <a href="#-performance-benchmarks"><b>Benchmarks</b></a> &nbsp;&bull;&nbsp;
+  <a href="#%EF%B8%8F-keyboard-shortcuts"><b>Shortcuts</b></a>
 </p>
-
-<!-- Once you take a screenshot on your laptop, save it as docs/preview.png and uncomment the line below! -->
-<!-- <img src="docs/preview.png" alt="Spark Browser Midnight Navy UI" width="820"> -->
 
 </div>
 
 ---
 
-## ✨ Features
+## 🖼️ UI Preview
+
+<div align="center">
+  <img src="docs/ui-mockup.png?v=3" alt="Spark Browser Midnight-Navy Interface" width="100%">
+  <p><sub><b>Spark's 58px Midnight-Navy Chrome + <code>spark://newtab</code> Start Page</b> — engineered to preserve over 90% of vertical screen space on <code>1024×600</code> displays.</sub></p>
+</div>
+
+---
+
+## ✨ Architecture & Features
 
 <table>
   <tr>
-    <td width="50%">
-      <h3>🎨 Ultra-Compact 58px Midnight-Navy UI</h3>
-      Frameless native window chrome (<code>WS_POPUP</code>) with custom window controls, rounded tabs, and a sleek dark-mode <code>spark://newtab</code> start page—giving web pages over <b>90% vertical screen height</b> even on <code>1024×600</code> netbooks.
+    <td width="50%" valign="top">
+      <h3>🎨 Frameless 58px Midnight-Navy UI</h3>
+      Custom borderless Win32 window chrome (<code>WS_POPUP | WS_THICKFRAME</code>) with integrated window controls, rounded tab pills, and a bundled local <code>spark://newtab</code> start page—eliminating title-bar bloat on small screens.
     </td>
-    <td width="50%">
-      <h3>🛡️ Native C++ Network Ad Blocker</h3>
-      Intercepts ads and trackers directly inside CEF's I/O thread (<code>RV_CANCEL</code>) using an <code>std::unordered_set</code> domain filter—cutting page load times and RAM usage in half with <b>zero extension overhead</b>.
+    <td width="50%" valign="top">
+      <h3>🛡️ Zero-Overhead C++ Ad Blocker</h3>
+      Intercepts ad and tracker requests directly inside CEF's I/O thread (<code>RV_CANCEL</code> on <code>TID_IO</code>) using an <code>std::unordered_set</code> domain filter—cutting page load times and memory footprint with <b>zero JS extension overhead</b>.
     </td>
   </tr>
   <tr>
-    <td width="50%">
+    <td width="50%" valign="top">
       <h3>💤 Automatic Tab Sleeping (120s)</h3>
-      Inactive background tabs automatically unload their renderer process after <b>120 seconds</b> while preserving their title, URL, and green sleeping badge—waking instantaneously when clicked.
+      Background tabs inactive for <b>120 seconds</b> automatically close their renderer process (<code>CloseBrowser(true)</code>) while preserving tab metadata and a green sleeping indicator—reloading seamlessly on click.
     </td>
-    <td width="50%">
-      <h3>📊 Live RAM Budget & Legacy Tuning</h3>
-      Real-time process + child memory telemetry in the toolbar, compiled with <code>/LARGEADDRESSAWARE</code>, static <code>/MT</code> CRT linking, software compositing for legacy GPUs, and a 2-renderer process cap.
+    <td width="50%" valign="top">
+      <h3>📊 Live RAM Telemetry & Legacy Tuning</h3>
+      Real-time parent + child process memory tracking via <code>GetProcessMemoryInfo</code>, compiled with <code>/LARGEADDRESSAWARE</code>, static <code>/MT</code> CRT linking, software compositing for legacy GPUs, and a 2-renderer process cap.
     </td>
   </tr>
 </table>
 
 ---
 
-## 📊 Why Spark?
+## 📊 Performance Benchmarks
 
 | Browser | RAM Usage (2–3 Tabs) | Legacy CPU Speed | Modern Web Rendering | Ad-Blocker Overhead |
 | :--- | :---: | :---: | :---: | :---: |
@@ -65,9 +62,9 @@ A featherweight, native **C++17 & CEF 109** web browser featuring a **58px midni
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick Start (Windows 7 – Windows 11)
 
-1. Download the latest **`Spark-win32-Release.zip`** from [**Releases**](https://github.com) (or the [**Actions**](https://github.com) tab).
+1. Download **`Spark-win32-Release.zip`** from [**Releases**](https://github.com) (or the [**Actions**](https://github.com) tab).
 2. Extract the **entire `.zip` folder** to any directory (keep `Spark.exe` alongside `libcef.dll`, `.pak`, `.dat`, `locales/`, and `assets/`).
 3. Double-click **`Spark.exe`**—no installer or admin rights required.
 
@@ -98,5 +95,5 @@ A featherweight, native **C++17 & CEF 109** web browser featuring a **58px midni
 ---
 
 <div align="center">
-  <sub>Built with C++17 & Chromium Embedded Framework • Designed for speed on modest hardware</sub>
+  <sub>Built with C++17 &amp; Chromium Embedded Framework &bull; Designed for speed on modest hardware</sub>
 </div>

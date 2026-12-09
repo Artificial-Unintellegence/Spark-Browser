@@ -19,6 +19,7 @@ if(NOT DEFINED CEF_ROOT)
 endif()
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CEF_ROOT}/cmake")
 
+file(TO_CMAKE_PATH "${CEF_ROOT}" CEF_ROOT)
 find_package(CEF REQUIRED)
 
 # Include libcef_dll_wrapper target from the CEF binary distribution.

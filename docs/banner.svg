@@ -1,0 +1,52 @@
+<svg xmlns="http://w3.org" viewBox="0 0 900 220" width="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="55%" stop-color="#111a2e"/>
+      <stop offset="100%" stop-color="#0b1324"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#ff7b29"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ff7b29" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="220" rx="16" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+  <circle cx="150" cy="40" r="140" fill="#38bdf8" opacity="0.06"/>
+  <circle cx="760" cy="190" r="160" fill="#ff7b29" opacity="0.06"/>
+
+  <!-- Logo Badge -->
+  <rect x="335" y="34" width="44" height="44" rx="12" fill="#132238" stroke="#253b5c" stroke-width="1.5"/>
+  <path d="M360 43 L348 58 H357 L354 69 L366 54 H357 Z" fill="url(#bolt)"/>
+
+  <!-- Title -->
+  <text x="392" y="66" font-family="Segoe UI, Ubuntu, Helvetica, sans-serif" font-size="36" font-weight="800" fill="#f8fafc" letter-spacing="-0.5">Spark Browser</text>
+
+  <!-- Subtitle -->
+  <text x="450" y="106" text-anchor="middle" font-family="Segoe UI, Ubuntu, Helvetica, sans-serif" font-size="16" fill="#94a3b8">Modern speed on minimal hardware • C++17 &amp; CEF 109 • 58px Midnight-Navy Chrome</text>
+
+  <rect x="180" y="126" width="540" height="1.5" fill="url(#accentLine)"/>
+
+  <!-- Pill Badges -->
+  <g font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" font-weight="600">
+    <rect x="130" y="148" width="110" height="28" rx="14" fill="#111d30" stroke="#243856"/>
+    <text x="185" y="166" text-anchor="middle" fill="#38bdf8">⚡ C++17 Native</text>
+
+    <rect x="252" y="148" width="135" height="28" rx="14" fill="#0f2622" stroke="#1d4d44"/>
+    <text x="319" y="166" text-anchor="middle" fill="#34d399">🧠 &lt; 500 MB RAM</text>
+
+    <rect x="399" y="148" width="142" height="28" rx="14" fill="#1e1b2e" stroke="#37306b"/>
+    <text x="470" y="166" text-anchor="middle" fill="#a78bfa">🛡️ C++ AdBlocker</text>
+
+    <rect x="553" y="148" width="115" height="28" rx="14" fill="#261914" stroke="#543324"/>
+    <text x="610" y="166" text-anchor="middle" fill="#fb923c">💤 Tab Sleep</text>
+
+    <rect x="680" y="148" width="95" height="28" rx="14" fill="#131c2e" stroke="#263654"/>
+    <text x="727" y="166" text-anchor="middle" fill="#e2e8f0">Win7–11</text>
+  </g>
+</svg>

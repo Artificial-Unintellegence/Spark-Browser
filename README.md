@@ -6,21 +6,19 @@
 A featherweight, native **C++17 & CEF 109** web browser featuring a **58px midnight-navy UI**, **zero-overhead C++ ad blocking**, and **automatic tab sleeping**—engineered to make low-RAM Windows 7 (32-bit) and Linux machines fly.
 
 <p>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Build Status">
-  </a>
-  <img src="https://shields.io" alt="C++17">
-  <img src="https://shields.io" alt="CEF 109">
-  <img src="https://shields.io" alt="Windows Support">
-  <img src="https://shields.io" alt="Low RAM">
+  <code>⚡ C++17</code> &nbsp;•&nbsp;
+  <code>🌐 CEF 109 (Chromium)</code> &nbsp;•&nbsp;
+  <code>🪟 Windows 7 – 11 (x86)</code> &nbsp;•&nbsp;
+  <code>🧠 &lt; 500 MB RAM</code> &nbsp;•&nbsp;
+  <code>🛡️ Native AdBlocker</code>
 </p>
 
 <p>
-  <a href="#-features">Features</a> •
-  <a href="#-why-spark">Benchmarks</a> •
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#%EF%B8%8F-keyboard-shortcuts">Shortcuts</a> •
-  <a href="#-building-from-source">Build</a>
+  <a href="#-features"><b>Features</b></a> &nbsp;|&nbsp;
+  <a href="#-why-spark"><b>Benchmarks</b></a> &nbsp;|&nbsp;
+  <a href="#-quick-start"><b>Quick Start</b></a> &nbsp;|&nbsp;
+  <a href="#%EF%B8%8F-keyboard-shortcuts"><b>Shortcuts</b></a> &nbsp;|&nbsp;
+  <a href="#-building-from-source"><b>Build</b></a>
 </p>
 
 <!-- Once you take a screenshot on your laptop, save it as docs/preview.png and uncomment the line below! -->
@@ -87,10 +85,7 @@ A featherweight, native **C++17 & CEF 109** web browser featuring a **58px midni
 
 ---
 
-<details>
-<summary><b>🛠️ Building from Source (Windows 32-bit)</b></summary>
-
-<br>
+## 🛠️ Building from Source (Windows 32-bit)
 
 1. Download the **CEF 109 Windows 32-bit Standard Distribution** (`109.1.18+gf1c41e4+chromium-109.0.5414.120_windows32.tar.bz2`) and extract it into `./cef`.
 2. Configure and build using **CMake** and **Visual Studio 2022 (`Win32`)**:
@@ -99,8 +94,6 @@ A featherweight, native **C++17 & CEF 109** web browser featuring a **58px midni
    cmake --build build --config Release --target Spark
    ```
 3. The standalone portable bundle is output to `build/Release/`.
-
-</details>
 
 ---
 

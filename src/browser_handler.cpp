@@ -563,7 +563,7 @@ bool BrowserHandler::OnBeforeBrowse(CefRefPtr<CefBrowser> browser,
 CefRefPtr<CefResourceRequestHandler> BrowserHandler::GetResourceRequestHandler(
     CefRefPtr<CefBrowser> browser,
     CefRefPtr<CefFrame> frame,
-    CefRequest* request,
+    CefRefPtr<CefRequest> request,
     bool is_navigation,
     bool is_download,
     const CefString& request_initiator,

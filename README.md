@@ -5,7 +5,16 @@
 <br><br>
 
 <p>
-  <a href="https://github.com"><b>⬇️ Download Latest Release (Windows x86)</b></a> &nbsp;&bull;&nbsp;
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="Release v1.1.1">
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="Direct Download Windows x86">
+  </a>
+</p>
+
+<p>
+  <a href="https://github.com"><b>⬇️ Direct Download v1.1.1 (Windows x86)</b></a> &nbsp;&bull;&nbsp;
   <a href="#-ui-preview"><b>UI Preview</b></a> &nbsp;&bull;&nbsp;
   <a href="#-architecture--features"><b>Features</b></a> &nbsp;&bull;&nbsp;
   <a href="#-performance-benchmarks"><b>Benchmarks</b></a> &nbsp;&bull;&nbsp;

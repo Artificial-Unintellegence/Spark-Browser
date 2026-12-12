@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "include/cef_app.h"
 #include "include/cef_browser_process_handler.h"
 #include "include/cef_render_process_handler.h"
@@ -25,7 +27,24 @@ class ToolbarV8Handler : public CefV8Handler {
   DISALLOW_COPY_AND_ASSIGN(ToolbarV8Handler);
 };
 
-/// Serves bundled assets/newtab.html for spark://newtab requests.
+/// V8 handler exposing window.sparkSettings.* methods strictly inside
+/// spark://settings.
+class SettingsV8Handler : public CefV8Handler {
+ public:
+  SettingsV8Handler() = default;
+
+  bool Execute(const CefString& name,
+               CefRefPtr<CefV8Value> object,
+               const CefV8ValueList& arguments,
+               CefRefPtr<CefV8Value>& retval,
+               CefString& exception) override;
+
+ private:
+  IMPLEMENT_REFCOUNTING(SettingsV8Handler);
+  DISALLOW_COPY_AND_ASSIGN(SettingsV8Handler);
+};
+
+/// Serves bundled assets/newtab.html and assets/settings.html for spark:// URLs.
 class SparkSchemeHandlerFactory : public CefSchemeHandlerFactory {
  public:
   SparkSchemeHandlerFactory() = default;
@@ -40,8 +59,8 @@ class SparkSchemeHandlerFactory : public CefSchemeHandlerFactory {
   DISALLOW_COPY_AND_ASSIGN(SparkSchemeHandlerFactory);
 };
 
-/// Application-level CEF entry point implementing Atom N270 / GMA 950
-/// optimizations, spark:// scheme registration, and renderer V8 bindings.
+/// Application-level CEF entry point implementing Lite/Full performance mode
+/// switches, spark:// scheme registration, and renderer V8 bindings.
 class BrowserApp : public CefApp,
                    public CefBrowserProcessHandler,
                    public CefRenderProcessHandler {
@@ -71,6 +90,8 @@ class BrowserApp : public CefApp,
                         CefRefPtr<CefV8Context> context) override;
 
  private:
+  std::string boot_performance_mode_ = "lite";
+
   IMPLEMENT_REFCOUNTING(BrowserApp);
   DISALLOW_COPY_AND_ASSIGN(BrowserApp);
 };

@@ -18,9 +18,8 @@ struct MainWindowCallbacks {
   std::function<void()> on_focus;
 };
 
-/// Cross-platform OS abstraction for frameless windowing, paths, and RAM
-/// queries. Implemented for Windows 7+ (Win32); Linux (X11/GTK) stubs are
-/// structured for straightforward future porting.
+/// Cross-platform OS abstraction for frameless windowing, paths, downloads,
+/// and RAM queries. Implemented for Windows 7+ (Win32) with Linux stubs.
 class PlatformUtils {
  public:
   /// Creates the top-level frameless browser window sized for 1024x600 netbooks.
@@ -49,6 +48,16 @@ class PlatformUtils {
   static void ShowChildWindow(CefWindowHandle child, bool visible);
   static void FocusWindow(CefWindowHandle window);
 
+  /// Expands or restores the toolbar child HWND region for the dropdown menu.
+  static void SetToolbarDropdownRegion(CefWindowHandle toolbar_hwnd,
+                                       int toolbar_width,
+                                       int toolbar_base_height,
+                                       bool menu_open,
+                                       int menu_x,
+                                       int menu_y,
+                                       int menu_w,
+                                       int menu_h);
+
   /// Starts/stops a repeating timer (in milliseconds) on the main window.
   static void StartTimer(CefWindowHandle window, uint32_t interval_ms);
   static void StopTimer(CefWindowHandle window);
@@ -61,6 +70,29 @@ class PlatformUtils {
 
   /// Returns the local filesystem path to bundled assets/newtab.html.
   static std::string GetNewTabFilePath();
+
+  /// Returns the local filesystem path to bundled assets/settings.html.
+  static std::string GetSettingsFilePath();
+
+  /// Returns the path to settings.json next to the executable.
+  static std::string GetSettingsJsonPath();
+
+  /// Returns the user's Downloads directory (with Documents/exe fallback).
+  static std::string GetDownloadsDir();
+
+  /// Builds a collision-free file path inside |dir| for |suggested_name|.
+  static std::string MakeUniqueDownloadPath(const std::string& dir,
+                                            const std::string& suggested_name);
+
+  /// Opens the given directory in the OS file explorer.
+  static void OpenFolderInExplorer(const std::string& dir_path);
+
+  /// Spawns a fresh instance of Spark for applying restart-only settings.
+  static bool RelaunchSelf();
+
+  /// UTF-8 safe file I/O helpers (no exceptions).
+  static bool ReadTextFile(const std::string& path, std::string& out_content);
+  static bool WriteTextFile(const std::string& path, const std::string& content);
 
   /// Returns a writable cache directory path for CEF persistence.
   static std::string GetCacheDir();

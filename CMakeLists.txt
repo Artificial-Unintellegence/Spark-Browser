@@ -32,6 +32,8 @@ set(SPARK_SRCS
   src/browser_app.h
   src/browser_handler.cpp
   src/browser_handler.h
+  src/settings_manager.cpp
+  src/settings_manager.h
   src/tab_manager.cpp
   src/tab_manager.h
   src/adblocker.cpp
@@ -49,7 +51,7 @@ endif()
 SET_CEF_TARGET_OUT_DIR()
 
 if(OS_WINDOWS)
-  add_executable(${SPARK_TARGET} WIN32 ${SPARK_SRCS})
+  add_executable(${SPARK_TARGET} WIN32 ${SPARK_SRCS} win/spark.rc)
   add_dependencies(${SPARK_TARGET} libcef_dll_wrapper)
 
   # Apply CEF standard executable properties (/MT, /LARGEADDRESSAWARE,
@@ -76,6 +78,8 @@ if(OS_WINDOWS)
     libcef_dll_wrapper
     ${CEF_STANDARD_LIBS}
     psapi.lib
+    shell32.lib
+    ole32.lib
   )
 
   # Embed Windows 7 compatibility & Common-Controls v6 manifest.
@@ -95,6 +99,9 @@ if(OS_WINDOWS)
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/newtab.html"
             "${CEF_TARGET_OUT_DIR}/assets/newtab.html"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/settings.html"
+            "${CEF_TARGET_OUT_DIR}/assets/settings.html"
     VERBATIM
   )
 elseif(OS_LINUX)
@@ -130,6 +137,9 @@ elseif(OS_LINUX)
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/newtab.html"
             "${CEF_TARGET_OUT_DIR}/assets/newtab.html"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/settings.html"
+            "${CEF_TARGET_OUT_DIR}/assets/settings.html"
     VERBATIM
   )
 endif()

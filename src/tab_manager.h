@@ -12,8 +12,20 @@
 namespace spark {
 
 constexpr int kToolbarHeightPx = 58;
-constexpr int kAutoSuspendSeconds = 120;
-constexpr const char kHomeUrl[] = "spark://newtab";
+constexpr int kDefaultAutoSuspendSeconds = 120;
+constexpr const char kDefaultHomeUrl[] = "https://google.com";
+constexpr const char kNewTabUrl[] = "spark://newtab";
+constexpr const char kSettingsUrl[] = "spark://settings";
+
+struct DownloadStatus {
+  bool visible = false;
+  uint32_t id = 0;
+  std::string filename;
+  int percent = 0;
+  bool in_progress = false;
+  bool complete = false;
+  bool canceled = false;
+};
 
 struct TabInfo {
   int id = 0;
@@ -29,7 +41,7 @@ struct TabInfo {
   std::chrono::steady_clock::time_point last_active;
 };
 
-/// Manages browser tabs, window bounds, and the 120-second background tab
+/// Manages browser tabs, window bounds, and configurable background tab
 /// auto-suspender to conserve RAM on 2 GB systems. All methods run on TID_UI.
 class TabManager {
  public:
@@ -37,8 +49,17 @@ class TabManager {
 
   void Initialize(CefWindowHandle main_window, CefRefPtr<CefClient> client);
 
-  /// Creates a new tab navigating to |url| (defaults to spark://newtab).
+  void SetHomeUrl(const std::string& home_url);
+  const std::string& GetHomeUrl() const { return home_url_; }
+
+  void SetAutoSuspendSeconds(int seconds);
+  int GetAutoSuspendSeconds() const { return auto_suspend_seconds_; }
+
+  /// Creates a new tab navigating to |url| (defaults to configured home_url_).
   int CreateTab(const std::string& url, bool activate = true);
+
+  /// Opens |url| or focuses an existing tab already showing that spark:// URL.
+  void OpenOrFocusUrl(const std::string& url);
 
   /// Switches active tab; automatically wakes sleeping tabs.
   void SelectTab(int tab_id);
@@ -68,8 +89,8 @@ class TabManager {
                             bool can_go_back,
                             bool can_go_forward);
 
-  /// Suspends background tabs inactive for >= 120 seconds. Returns true if
-  /// at least one tab transitioned to sleeping.
+  /// Suspends background tabs inactive for >= auto_suspend_seconds_.
+  /// Returns true if at least one tab transitioned to sleeping.
   bool SuspendInactiveTabs();
 
   /// Updates child window dimensions for the active tab.
@@ -86,21 +107,28 @@ class TabManager {
   int GetSleepingCount() const;
   int GetTabCount() const { return static_cast<int>(tabs_.size()); }
   CefRefPtr<CefBrowser> GetActiveBrowser() const;
+  std::vector<CefRefPtr<CefBrowser>> GetLiveBrowsers() const;
   bool IsActiveNewTab() const;
   std::string GetActiveTitle() const;
 
-  /// Serializes tabs, active navigation flags, adblock count, and RAM MB.
+  /// Serializes tabs, active navigation flags, adblock count, RAM, theme,
+  /// home URL, and download progress.
   std::string BuildStateJson(uint64_t blocked_count,
+                             bool adblock_enabled,
                              uint64_t ram_mb,
-                             bool is_maximized) const;
+                             bool is_maximized,
+                             const std::string& theme,
+                             const DownloadStatus& download) const;
 
-  /// Serializes lightweight telemetry for spark://newtab.
-  std::string BuildNewTabTelemetryJson(uint64_t ram_mb) const;
+  /// Serializes lightweight telemetry + theme for spark://newtab.
+  std::string BuildNewTabTelemetryJson(uint64_t ram_mb,
+                                       const std::string& theme) const;
 
   /// Pure helper: normalizes omnibox input into a navigable URL or Google search.
-  static std::string NormalizeInputToUrl(const std::string& raw_input);
+  static std::string NormalizeInputToUrl(const std::string& raw_input,
+                                         const std::string& fallback_home);
 
-  /// Pure helper: normalizes spark://newtab/ -> spark://newtab for clean display.
+  /// Pure helper: normalizes spark://newtab/ -> spark://newtab etc.
   static std::string FormatDisplayUrl(const std::string& url);
 
   /// Pure helper: escapes a UTF-8 string for safe JSON embedding.
@@ -113,7 +141,7 @@ class TabManager {
   void SpawnBrowserForTab(TabInfo& tab);
   void ApplyVisibilityAndBounds();
 
-  CefWindowHandle main_window_ = nullptr;
+  CefWindowHandle main_window_ = kNullWindowHandle;
   CefRefPtr<CefClient> client_;
   std::vector<TabInfo> tabs_;
   std::deque<int> pending_tab_ids_;
@@ -122,6 +150,8 @@ class TabManager {
   int client_width_ = 1024;
   int client_height_ = 600;
   bool shutting_down_ = false;
+  std::string home_url_ = kDefaultHomeUrl;
+  int auto_suspend_seconds_ = kDefaultAutoSuspendSeconds;
 };
 
 }  // namespace spark

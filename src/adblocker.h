@@ -20,6 +20,10 @@ class AdBlocker {
 
   void SetOnBlockedCallback(BlockCallback cb);
 
+  /// Live enable/disable toggle for the native C++ ad & tracker blocker.
+  void SetEnabled(bool enabled);
+  bool IsEnabled() const;
+
   /// Returns true if |url| matches any blocked ad/tracker domain or subdomain.
   bool ShouldBlockUrl(const std::string& url) const;
 
@@ -33,6 +37,7 @@ class AdBlocker {
 
  private:
   std::unordered_set<std::string> blocked_domains_;
+  std::atomic<bool> enabled_{true};
   std::atomic<uint64_t> blocked_count_{0};
   BlockCallback on_blocked_;
 };

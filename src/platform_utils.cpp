@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <unordered_set>
 #include <vector>
 
@@ -10,11 +11,17 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <knownfolders.h>
+#include <objbase.h>
 #include <psapi.h>
+#include <shellapi.h>
+#include <shlobj.h>
 #include <tlhelp32.h>
 #else
+#include <cstdlib>
 #include <fstream>
 #include <limits.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #endif
 
@@ -23,6 +30,7 @@ namespace spark {
 namespace {
 
 #ifdef _WIN32
+constexpr int kSparkIconResourceId = 101;
 const wchar_t kWindowClassName[] = L"SparkMainWindow";
 const UINT_PTR kPeriodicTimerId = 1001;
 const int kResizeBorderPx = 5;
@@ -60,6 +68,11 @@ std::string WideToUtf8(const std::wstring& wide) {
   WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), static_cast<int>(wide.size()),
                       &utf8[0], len, nullptr, nullptr);
   return utf8;
+}
+
+bool FileExistsWide(const std::wstring& path) {
+  DWORD attrs = GetFileAttributesW(path.c_str());
+  return attrs != INVALID_FILE_ATTRIBUTES;
 }
 
 LRESULT HandleNcHitTest(HWND hwnd, LPARAM lparam) {
@@ -107,10 +120,19 @@ LRESULT CALLBACK MainWndProc(HWND hwnd,
     }
     case WM_NCCALCSIZE: {
       if (wparam == TRUE) {
-        // Remove the standard Windows 7 title bar and frame for custom chrome.
+        // Return 0 without calling DefWindowProc so Windows 7 never allocates
+        // or paints a non-client white/gray border frame.
         return 0;
       }
       break;
+    }
+    case WM_NCACTIVATE: {
+      // Prevent Windows 7 Classic / Aero Basic from drawing a non-client
+      // border when activation state changes.
+      return TRUE;
+    }
+    case WM_NCPAINT: {
+      return 0;
     }
     case WM_GETMINMAXINFO: {
       auto* mmi = reinterpret_cast<MINMAXINFO*>(lparam);
@@ -174,7 +196,6 @@ LRESULT CALLBACK MainWndProc(HWND hwnd,
 
   return DefWindowProcW(hwnd, msg, wparam, lparam);
 }
-#endif  // _WIN32
 
 std::string EncodeFileUriPath(const std::string& path) {
   std::string out = "file:///";
@@ -194,6 +215,29 @@ std::string EncodeFileUriPath(const std::string& path) {
   }
   return out;
 }
+#endif  // _WIN32
+
+std::string SanitizeFilename(const std::string& raw) {
+  std::string name = raw;
+  size_t slash = name.find_last_of("/\\");
+  if (slash != std::string::npos) {
+    name = name.substr(slash + 1);
+  }
+  for (char& ch : name) {
+    unsigned char u = static_cast<unsigned char>(ch);
+    if (u < 0x20 || ch == '<' || ch == '>' || ch == ':' || ch == '"' ||
+        ch == '/' || ch == '\\' || ch == '|' || ch == '?' || ch == '*') {
+      ch = '_';
+    }
+  }
+  while (!name.empty() && (name.back() == ' ' || name.back() == '.')) {
+    name.pop_back();
+  }
+  if (name.empty()) {
+    return "download";
+  }
+  return name;
+}
 
 }  // namespace
 
@@ -204,13 +248,24 @@ CefWindowHandle PlatformUtils::CreateMainWindow(const std::string& title,
 #ifdef _WIN32
   HINSTANCE hinstance = GetModuleHandleW(nullptr);
 
+  HICON icon_big = static_cast<HICON>(LoadImageW(
+      hinstance, MAKEINTRESOURCEW(kSparkIconResourceId), IMAGE_ICON,
+      GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON),
+      LR_DEFAULTCOLOR));
+  HICON icon_small = static_cast<HICON>(LoadImageW(
+      hinstance, MAKEINTRESOURCEW(kSparkIconResourceId), IMAGE_ICON,
+      GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON),
+      LR_DEFAULTCOLOR));
+
   WNDCLASSEXW wc = {};
   wc.cbSize = sizeof(WNDCLASSEXW);
   wc.style = CS_HREDRAW | CS_VREDRAW;
   wc.lpfnWndProc = MainWndProc;
   wc.hInstance = hinstance;
+  wc.hIcon = icon_big;
+  wc.hIconSm = icon_small;
   wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-  wc.hbrBackground = CreateSolidBrush(RGB(11, 15, 23));
+  wc.hbrBackground = CreateSolidBrush(RGB(12, 13, 16));
   wc.lpszClassName = kWindowClassName;
   RegisterClassExW(&wc);
 
@@ -232,6 +287,32 @@ CefWindowHandle PlatformUtils::CreateMainWindow(const std::string& title,
       WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX |
           WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
       pos_x, pos_y, win_w, win_h, nullptr, nullptr, hinstance, state);
+
+  if (hwnd) {
+    // Explicitly strip caption/dialog/border bits and flush frame metrics so
+    // Windows 7 never draws a startup white/gray non-client border.
+    LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+    style &= ~(WS_CAPTION | WS_DLGFRAME | WS_BORDER);
+    SetWindowLongPtrW(hwnd, GWL_STYLE, style);
+
+    LONG_PTR ex_style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    ex_style &= ~(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE |
+                  WS_EX_STATICEDGE);
+    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style);
+
+    SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE |
+                     SWP_FRAMECHANGED);
+
+    if (icon_big) {
+      SendMessageW(hwnd, WM_SETICON, ICON_BIG,
+                   reinterpret_cast<LPARAM>(icon_big));
+    }
+    if (icon_small) {
+      SendMessageW(hwnd, WM_SETICON, ICON_SMALL,
+                   reinterpret_cast<LPARAM>(icon_small));
+    }
+  }
 
   return hwnd;
 #else
@@ -386,6 +467,56 @@ void PlatformUtils::FocusWindow(CefWindowHandle window) {
 #endif
 }
 
+void PlatformUtils::SetToolbarDropdownRegion(CefWindowHandle toolbar_hwnd,
+                                             int toolbar_width,
+                                             int toolbar_base_height,
+                                             bool menu_open,
+                                             int menu_x,
+                                             int menu_y,
+                                             int menu_w,
+                                             int menu_h) {
+#ifdef _WIN32
+  if (!toolbar_hwnd || !IsWindow(toolbar_hwnd)) {
+    return;
+  }
+
+  const int w = std::max(1, toolbar_width);
+  const int base_h = std::max(1, toolbar_base_height);
+
+  if (menu_open && menu_w > 0 && menu_h > 0) {
+    const int total_h = std::max(base_h, menu_y + menu_h + 4);
+    SetWindowPos(toolbar_hwnd, HWND_TOP, 0, 0, w, total_h, SWP_NOACTIVATE);
+
+    HRGN rgn_bar = CreateRectRgn(0, 0, w, base_h);
+    HRGN rgn_menu = CreateRoundRectRgn(menu_x, menu_y, menu_x + menu_w + 1,
+                                       menu_y + menu_h + 1, 10, 10);
+    if (rgn_bar && rgn_menu) {
+      CombineRgn(rgn_bar, rgn_bar, rgn_menu, RGN_OR);
+      DeleteObject(rgn_menu);
+      if (SetWindowRgn(toolbar_hwnd, rgn_bar, TRUE) == 0) {
+        DeleteObject(rgn_bar);
+      }
+    } else {
+      if (rgn_bar) DeleteObject(rgn_bar);
+      if (rgn_menu) DeleteObject(rgn_menu);
+    }
+  } else {
+    SetWindowRgn(toolbar_hwnd, nullptr, TRUE);
+    SetWindowPos(toolbar_hwnd, nullptr, 0, 0, w, base_h,
+                 SWP_NOZORDER | SWP_NOACTIVATE);
+  }
+#else
+  (void)toolbar_hwnd;
+  (void)toolbar_width;
+  (void)toolbar_base_height;
+  (void)menu_open;
+  (void)menu_x;
+  (void)menu_y;
+  (void)menu_w;
+  (void)menu_h;
+#endif
+}
+
 void PlatformUtils::StartTimer(CefWindowHandle window, uint32_t interval_ms) {
 #ifdef _WIN32
   if (window && IsWindow(window)) {
@@ -448,6 +579,241 @@ std::string PlatformUtils::GetNewTabFilePath() {
   return exe_dir + "\\assets\\newtab.html";
 #else
   return exe_dir + "/assets/newtab.html";
+#endif
+}
+
+std::string PlatformUtils::GetSettingsFilePath() {
+  std::string exe_dir = GetExecutableDir();
+#ifdef _WIN32
+  return exe_dir + "\\assets\\settings.html";
+#else
+  return exe_dir + "/assets/settings.html";
+#endif
+}
+
+std::string PlatformUtils::GetSettingsJsonPath() {
+  std::string exe_dir = GetExecutableDir();
+#ifdef _WIN32
+  return exe_dir + "\\settings.json";
+#else
+  return exe_dir + "/settings.json";
+#endif
+}
+
+std::string PlatformUtils::GetDownloadsDir() {
+#ifdef _WIN32
+  PWSTR known_path = nullptr;
+  if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Downloads, 0, nullptr,
+                                     &known_path)) &&
+      known_path) {
+    std::wstring dir(known_path);
+    CoTaskMemFree(known_path);
+    if (!dir.empty()) {
+      CreateDirectoryW(dir.c_str(), nullptr);
+      return WideToUtf8(dir);
+    }
+  }
+  if (known_path) {
+    CoTaskMemFree(known_path);
+  }
+
+  wchar_t docs_path[MAX_PATH] = {};
+  if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_MYDOCUMENTS, nullptr,
+                                 SHGFP_TYPE_CURRENT, docs_path)) &&
+      docs_path[0] != L'\0') {
+    std::wstring dir = std::wstring(docs_path) + L"\\Downloads";
+    CreateDirectoryW(dir.c_str(), nullptr);
+    return WideToUtf8(dir);
+  }
+
+  std::wstring fallback = Utf8ToWide(GetExecutableDir()) + L"\\Downloads";
+  CreateDirectoryW(fallback.c_str(), nullptr);
+  return WideToUtf8(fallback);
+#else
+  const char* home = getenv("HOME");
+  std::string dir = home ? std::string(home) + "/Downloads"
+                         : GetExecutableDir() + "/Downloads";
+  mkdir(dir.c_str(), 0755);
+  return dir;
+#endif
+}
+
+std::string PlatformUtils::MakeUniqueDownloadPath(
+    const std::string& dir,
+    const std::string& suggested_name) {
+  std::string clean_name = SanitizeFilename(suggested_name);
+#ifdef _WIN32
+  std::wstring wdir = Utf8ToWide(dir);
+  if (!wdir.empty() && wdir.back() != L'\\' && wdir.back() != L'/') {
+    wdir.push_back(L'\\');
+  }
+  std::wstring wname = Utf8ToWide(clean_name);
+  std::wstring candidate = wdir + wname;
+  if (!FileExistsWide(candidate)) {
+    return WideToUtf8(candidate);
+  }
+
+  size_t dot = wname.find_last_of(L'.');
+  std::wstring stem = (dot != std::wstring::npos && dot > 0)
+                          ? wname.substr(0, dot)
+                          : wname;
+  std::wstring ext =
+      (dot != std::wstring::npos && dot > 0) ? wname.substr(dot) : L"";
+
+  for (int i = 1; i <= 999; ++i) {
+    candidate = wdir + stem + L" (" + std::to_wstring(i) + L")" + ext;
+    if (!FileExistsWide(candidate)) {
+      return WideToUtf8(candidate);
+    }
+  }
+  return WideToUtf8(wdir + wname);
+#else
+  std::string sep = (!dir.empty() && dir.back() != '/') ? "/" : "";
+  std::string candidate = dir + sep + clean_name;
+  struct stat st = {};
+  if (stat(candidate.c_str(), &st) != 0) {
+    return candidate;
+  }
+  size_t dot = clean_name.find_last_of('.');
+  std::string stem = (dot != std::string::npos && dot > 0)
+                         ? clean_name.substr(0, dot)
+                         : clean_name;
+  std::string ext =
+      (dot != std::string::npos && dot > 0) ? clean_name.substr(dot) : "";
+  for (int i = 1; i <= 999; ++i) {
+    candidate = dir + sep + stem + " (" + std::to_string(i) + ")" + ext;
+    if (stat(candidate.c_str(), &st) != 0) {
+      return candidate;
+    }
+  }
+  return dir + sep + clean_name;
+#endif
+}
+
+void PlatformUtils::OpenFolderInExplorer(const std::string& dir_path) {
+#ifdef _WIN32
+  std::wstring wdir = Utf8ToWide(dir_path);
+  if (!wdir.empty()) {
+    ShellExecuteW(nullptr, L"open", wdir.c_str(), nullptr, nullptr,
+                  SW_SHOWNORMAL);
+  }
+#else
+  (void)dir_path;
+#endif
+}
+
+bool PlatformUtils::RelaunchSelf() {
+#ifdef _WIN32
+  std::wstring exe_path(MAX_PATH, L'\0');
+  DWORD len = GetModuleFileNameW(nullptr, &exe_path[0], MAX_PATH);
+  while (len == exe_path.size() && exe_path.size() < 32768) {
+    exe_path.resize(exe_path.size() * 2);
+    len = GetModuleFileNameW(nullptr, &exe_path[0],
+                             static_cast<DWORD>(exe_path.size()));
+  }
+  exe_path.resize(len);
+  if (exe_path.empty()) {
+    return false;
+  }
+
+  std::wstring cmd = L"\"" + exe_path + L"\"";
+  STARTUPINFOW si = {};
+  si.cb = sizeof(si);
+  PROCESS_INFORMATION pi = {};
+  if (CreateProcessW(exe_path.c_str(), &cmd[0], nullptr, nullptr, FALSE, 0,
+                     nullptr, nullptr, &si, &pi)) {
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return true;
+  }
+  return false;
+#else
+  return false;
+#endif
+}
+
+bool PlatformUtils::ReadTextFile(const std::string& path,
+                                 std::string& out_content) {
+  out_content.clear();
+#ifdef _WIN32
+  std::wstring wpath = Utf8ToWide(path);
+  HANDLE file = CreateFileW(wpath.c_str(), GENERIC_READ, FILE_SHARE_READ,
+                            nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL,
+                            nullptr);
+  if (file == INVALID_HANDLE_VALUE) {
+    return false;
+  }
+  LARGE_INTEGER size = {};
+  if (!GetFileSizeEx(file, &size) || size.QuadPart < 0 ||
+      size.QuadPart > 4 * 1024 * 1024) {
+    CloseHandle(file);
+    return false;
+  }
+  out_content.resize(static_cast<size_t>(size.QuadPart));
+  DWORD total_read = 0;
+  while (total_read < static_cast<DWORD>(size.QuadPart)) {
+    DWORD chunk = 0;
+    if (!ReadFile(file, &out_content[total_read],
+                  static_cast<DWORD>(size.QuadPart) - total_read, &chunk,
+                  nullptr) ||
+        chunk == 0) {
+      CloseHandle(file);
+      out_content.clear();
+      return false;
+    }
+    total_read += chunk;
+  }
+  CloseHandle(file);
+  return true;
+#else
+  std::ifstream in(path, std::ios::in | std::ios::binary);
+  if (!in.is_open()) {
+    return false;
+  }
+  in.seekg(0, std::ios::end);
+  std::streamoff sz = in.tellg();
+  if (sz < 0 || sz > 4 * 1024 * 1024) {
+    return false;
+  }
+  out_content.resize(static_cast<size_t>(sz));
+  in.seekg(0, std::ios::beg);
+  if (sz > 0) {
+    in.read(&out_content[0], sz);
+  }
+  return !in.fail();
+#endif
+}
+
+bool PlatformUtils::WriteTextFile(const std::string& path,
+                                  const std::string& content) {
+#ifdef _WIN32
+  std::wstring wpath = Utf8ToWide(path);
+  HANDLE file = CreateFileW(wpath.c_str(), GENERIC_WRITE, 0, nullptr,
+                            CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (file == INVALID_HANDLE_VALUE) {
+    return false;
+  }
+  DWORD total_written = 0;
+  const DWORD len = static_cast<DWORD>(content.size());
+  while (total_written < len) {
+    DWORD chunk = 0;
+    if (!WriteFile(file, content.data() + total_written, len - total_written,
+                   &chunk, nullptr)) {
+      CloseHandle(file);
+      return false;
+    }
+    total_written += chunk;
+  }
+  CloseHandle(file);
+  return true;
+#else
+  std::ofstream out(path, std::ios::out | std::ios::binary | std::ios::trunc);
+  if (!out.is_open()) {
+    return false;
+  }
+  out.write(content.data(), static_cast<std::streamsize>(content.size()));
+  out.flush();
+  return !out.fail();
 #endif
 }
 

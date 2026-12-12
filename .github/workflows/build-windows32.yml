@@ -39,6 +39,8 @@ jobs:
       - name: Verify CEF Win32 SDK contents
         shell: bash
         run: |
+          test -f win/spark.ico
+          test -f win/spark.rc
           test -f cef/CMakeLists.txt
           test -f cef/Release/libcef.dll
           test -f cef/Resources/icudtl.dat
@@ -71,6 +73,7 @@ jobs:
           test -d dist/Spark/locales
           test -f dist/Spark/assets/ui.html
           test -f dist/Spark/assets/newtab.html
+          test -f dist/Spark/assets/settings.html
           ls -lh dist/Spark
 
       - name: Upload Spark Windows 32-bit artifact

@@ -46,6 +46,17 @@ std::string UrlEncodeQuery(const std::string& text) {
   return out;
 }
 
+std::string DefaultTitleForUrl(const std::string& url) {
+  std::string norm = TabManager::FormatDisplayUrl(url);
+  if (norm == kNewTabUrl) {
+    return "New Tab";
+  }
+  if (norm == kSettingsUrl) {
+    return "Settings";
+  }
+  return norm;
+}
+
 }  // namespace
 
 void TabManager::Initialize(CefWindowHandle main_window,
@@ -55,14 +66,30 @@ void TabManager::Initialize(CefWindowHandle main_window,
   PlatformUtils::GetClientSize(main_window_, client_width_, client_height_);
 }
 
+void TabManager::SetHomeUrl(const std::string& home_url) {
+  if (!home_url.empty()) {
+    home_url_ = FormatDisplayUrl(home_url);
+  }
+}
+
+void TabManager::SetAutoSuspendSeconds(int seconds) {
+  if (seconds == 0 || seconds == 60 || seconds == 120 || seconds == 300) {
+    auto_suspend_seconds_ = seconds;
+  }
+}
+
 std::string TabManager::FormatDisplayUrl(const std::string& url) {
   if (url == "spark://newtab/") {
-    return kHomeUrl;
+    return kNewTabUrl;
+  }
+  if (url == "spark://settings/") {
+    return kSettingsUrl;
   }
   return url;
 }
 
-std::string TabManager::NormalizeInputToUrl(const std::string& raw_input) {
+std::string TabManager::NormalizeInputToUrl(const std::string& raw_input,
+                                            const std::string& fallback_home) {
   size_t start = 0;
   while (start < raw_input.size() &&
          std::isspace(static_cast<unsigned char>(raw_input[start]))) {
@@ -74,7 +101,7 @@ std::string TabManager::NormalizeInputToUrl(const std::string& raw_input) {
     --end;
   }
   if (start >= end) {
-    return kHomeUrl;
+    return fallback_home.empty() ? std::string(kDefaultHomeUrl) : fallback_home;
   }
 
   std::string input = raw_input.substr(start, end - start);
@@ -216,8 +243,8 @@ int TabManager::CreateTab(const std::string& url, bool activate) {
 
   TabInfo tab;
   tab.id = next_tab_id_++;
-  tab.url = url.empty() ? std::string(kHomeUrl) : FormatDisplayUrl(url);
-  tab.title = (tab.url == kHomeUrl) ? "New Tab" : tab.url;
+  tab.url = url.empty() ? home_url_ : FormatDisplayUrl(url);
+  tab.title = DefaultTitleForUrl(tab.url);
   tab.last_active = now;
   tabs_.push_back(tab);
 
@@ -228,6 +255,17 @@ int TabManager::CreateTab(const std::string& url, bool activate) {
   SpawnBrowserForTab(tabs_.back());
   ApplyVisibilityAndBounds();
   return tab.id;
+}
+
+void TabManager::OpenOrFocusUrl(const std::string& url) {
+  std::string normalized = FormatDisplayUrl(url);
+  for (const auto& tab : tabs_) {
+    if (FormatDisplayUrl(tab.url) == normalized) {
+      SelectTab(tab.id);
+      return;
+    }
+  }
+  CreateTab(normalized, true);
 }
 
 void TabManager::SelectTab(int tab_id) {
@@ -287,7 +325,7 @@ void TabManager::CloseTab(int tab_id) {
 
   if (tabs_.empty()) {
     active_tab_id_ = -1;
-    CreateTab(kHomeUrl, true);
+    CreateTab(home_url_, true);
     return;
   }
 
@@ -304,7 +342,7 @@ void TabManager::NavigateActive(const std::string& input) {
   if (!active) {
     return;
   }
-  std::string target_url = NormalizeInputToUrl(input);
+  std::string target_url = NormalizeInputToUrl(input, home_url_);
   active->url = FormatDisplayUrl(target_url);
   active->last_active = std::chrono::steady_clock::now();
 
@@ -341,7 +379,7 @@ void TabManager::Reload() {
 }
 
 void TabManager::GoHome() {
-  NavigateActive(kHomeUrl);
+  NavigateActive(home_url_);
 }
 
 void TabManager::AttachBrowser(CefRefPtr<CefBrowser> browser) {
@@ -386,7 +424,7 @@ void TabManager::OnBrowserClosed(int browser_id) {
 
       if (tabs_.empty()) {
         active_tab_id_ = -1;
-        CreateTab(kHomeUrl, true);
+        CreateTab(home_url_, true);
         return;
       }
 
@@ -425,7 +463,7 @@ void TabManager::OnLoadingStateChange(int browser_id,
 }
 
 bool TabManager::SuspendInactiveTabs() {
-  if (shutting_down_) {
+  if (shutting_down_ || auto_suspend_seconds_ <= 0) {
     return false;
   }
 
@@ -444,7 +482,7 @@ bool TabManager::SuspendInactiveTabs() {
     auto idle_secs =
         std::chrono::duration_cast<std::chrono::seconds>(now - tab.last_active)
             .count();
-    if (idle_secs >= kAutoSuspendSeconds) {
+    if (idle_secs >= auto_suspend_seconds_) {
       CefRefPtr<CefBrowser> to_close = tab.browser;
       // Clear browser pointers before CloseBrowser(true) so OnBeforeClose knows
       // this tab is sleeping and preserves its metadata in the toolbar.
@@ -511,9 +549,19 @@ CefRefPtr<CefBrowser> TabManager::GetActiveBrowser() const {
   return nullptr;
 }
 
+std::vector<CefRefPtr<CefBrowser>> TabManager::GetLiveBrowsers() const {
+  std::vector<CefRefPtr<CefBrowser>> list;
+  for (const auto& tab : tabs_) {
+    if (tab.browser) {
+      list.push_back(tab.browser);
+    }
+  }
+  return list;
+}
+
 bool TabManager::IsActiveNewTab() const {
   if (const TabInfo* active = FindTabById(active_tab_id_)) {
-    return FormatDisplayUrl(active->url) == kHomeUrl;
+    return FormatDisplayUrl(active->url) == kNewTabUrl;
   }
   return false;
 }
@@ -546,8 +594,11 @@ void TabManager::ApplyVisibilityAndBounds() {
 }
 
 std::string TabManager::BuildStateJson(uint64_t blocked_count,
+                                       bool adblock_enabled,
                                        uint64_t ram_mb,
-                                       bool is_maximized) const {
+                                       bool is_maximized,
+                                       const std::string& theme,
+                                       const DownloadStatus& download) const {
   const auto now = std::chrono::steady_clock::now();
   const TabInfo* active = FindTabById(active_tab_id_);
   std::ostringstream ss;
@@ -555,6 +606,8 @@ std::string TabManager::BuildStateJson(uint64_t blocked_count,
   ss << "\"activeTabId\":" << active_tab_id_ << ",";
   ss << "\"activeUrl\":\""
      << EscapeJson(active ? FormatDisplayUrl(active->url) : "") << "\",";
+  ss << "\"homeUrl\":\"" << EscapeJson(home_url_) << "\",";
+  ss << "\"theme\":\"" << EscapeJson(theme) << "\",";
   ss << "\"canGoBack\":" << (active && active->can_go_back ? "true" : "false")
      << ",";
   ss << "\"canGoForward\":"
@@ -563,9 +616,18 @@ std::string TabManager::BuildStateJson(uint64_t blocked_count,
      << ",";
   ss << "\"isMaximized\":" << (is_maximized ? "true" : "false") << ",";
   ss << "\"blockedCount\":" << blocked_count << ",";
+  ss << "\"adblockEnabled\":" << (adblock_enabled ? "true" : "false") << ",";
   ss << "\"ramMB\":" << ram_mb << ",";
   ss << "\"sleepingCount\":" << GetSleepingCount() << ",";
   ss << "\"activeTabs\":" << tabs_.size() << ",";
+  ss << "\"download\":{";
+  ss << "\"visible\":" << (download.visible ? "true" : "false") << ",";
+  ss << "\"filename\":\"" << EscapeJson(download.filename) << "\",";
+  ss << "\"percent\":" << download.percent << ",";
+  ss << "\"inProgress\":" << (download.in_progress ? "true" : "false") << ",";
+  ss << "\"complete\":" << (download.complete ? "true" : "false") << ",";
+  ss << "\"canceled\":" << (download.canceled ? "true" : "false");
+  ss << "},";
   ss << "\"tabs\":[";
   for (size_t i = 0; i < tabs_.size(); ++i) {
     const auto& t = tabs_[i];
@@ -597,12 +659,15 @@ std::string TabManager::BuildStateJson(uint64_t blocked_count,
   return ss.str();
 }
 
-std::string TabManager::BuildNewTabTelemetryJson(uint64_t ram_mb) const {
+std::string TabManager::BuildNewTabTelemetryJson(
+    uint64_t ram_mb,
+    const std::string& theme) const {
   std::ostringstream ss;
   ss << "{";
   ss << "\"sleepingCount\":" << GetSleepingCount() << ",";
   ss << "\"ramMB\":" << ram_mb << ",";
-  ss << "\"activeTabs\":" << tabs_.size();
+  ss << "\"activeTabs\":" << tabs_.size() << ",";
+  ss << "\"theme\":\"" << EscapeJson(theme) << "\"";
   ss << "}";
   return ss.str();
 }

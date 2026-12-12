@@ -213,6 +213,14 @@ void AdBlocker::SetOnBlockedCallback(BlockCallback cb) {
   on_blocked_ = std::move(cb);
 }
 
+void AdBlocker::SetEnabled(bool enabled) {
+  enabled_.store(enabled, std::memory_order_relaxed);
+}
+
+bool AdBlocker::IsEnabled() const {
+  return enabled_.load(std::memory_order_relaxed);
+}
+
 std::string AdBlocker::ExtractLowerHost(const std::string& url) {
   // Fast ASCII scheme check before invoking URL parser.
   if (url.size() < 7) {
@@ -285,7 +293,7 @@ AdBlockResourceRequestHandler::OnBeforeResourceLoad(
   (void)frame;
   (void)callback;
 
-  if (blocker_ && request) {
+  if (blocker_ && blocker_->IsEnabled() && request) {
     std::string url = request->GetURL().ToString();
     if (blocker_->ShouldBlockUrl(url)) {
       blocker_->RecordBlocked();

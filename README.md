@@ -6,7 +6,7 @@
 
 <p>
   <a href="https://github.com">
-    <img src="https://shields.io" alt="Release v1.1.1">
+    <img src="https://shields.io" alt="Release v1.2.0">
   </a>
   <a href="https://github.com">
     <img src="https://shields.io" alt="Direct Download Windows x86">
@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="https://github.com"><b>⬇️ Direct Download v1.1.1 (Windows x86)</b></a> &nbsp;&bull;&nbsp;
+  <a href="https://github.com"><b>⬇️ Direct Download v1.2.0 (Windows x86)</b></a> &nbsp;&bull;&nbsp;
   <a href="#-ui-preview"><b>UI Preview</b></a> &nbsp;&bull;&nbsp;
   <a href="#-architecture--features"><b>Features</b></a> &nbsp;&bull;&nbsp;
   <a href="#-performance-benchmarks"><b>Benchmarks</b></a> &nbsp;&bull;&nbsp;
@@ -36,11 +36,15 @@
 ## 🖼️ UI Preview
 
 <div align="center">
-  <img src="docs/ui-mockup.png?v=3" alt="Spark Browser Midnight-Navy Interface" width="100%">
-  <p><sub><b>Spark's 58px Midnight-Navy Chrome + <code>spark://newtab</code> Start Page</b> — engineered to preserve over 90% of vertical screen space on <code>1024×600</code> displays.</sub></p>
+  <img src="docs/ui-mockup.png?v=4" alt="Spark Browser Start Page" width="100%">
+  <br>
+  <sub><b>Spark's 58px Chrome + <code>spark://newtab</code> Start Page</b> — instant zero-RAM start page on launch &amp; new tabs, with one-click Home button to Google.</sub>
+  <br><br>
+  <img src="docs/settings-mockup.png?v=4" alt="Spark Browser Settings Page" width="100%">
+  <br>
+  <sub><b>Built-In <code>spark://settings</code> Page</b> — configure themes (Dark, Light, Pale Moon), startup page, ad blocker, and auto-sleep timer.</sub>
 </div>
 
----
 
 ## ✨ Architecture & Features
 

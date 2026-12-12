@@ -13,7 +13,7 @@ struct SparkSettings {
   std::string performance_mode = "lite";
 
   /// "google" (https://google.com) or "newtab" (spark://newtab).
-  std::string startup_page = "google";
+  std::string startup_page = "newtab";
 
   /// Native C++ domain ad & tracker blocker toggle.
   bool adblock_enabled = true;

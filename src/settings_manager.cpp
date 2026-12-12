@@ -119,7 +119,7 @@ void SettingsManager::Normalize() {
   }
   if (settings_.startup_page != "google" &&
       settings_.startup_page != "newtab") {
-    settings_.startup_page = "google";
+    settings_.startup_page = "newtab";
   }
   if (settings_.auto_sleep_seconds != 0 && settings_.auto_sleep_seconds != 60 &&
       settings_.auto_sleep_seconds != 120 &&

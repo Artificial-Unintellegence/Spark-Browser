@@ -3,9 +3,16 @@ name: Build Spark (Windows 7 32-bit)
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 env:
   CEF_ARCHIVE: cef_binary_109.1.18+gf1c41e4+chromium-109.0.5414.120_windows32.tar.bz2
@@ -59,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rm -rf dist
+          rm -rf dist Spark-win32-Release.zip
           mkdir -p dist/Spark
           cp -r build/Release/* dist/Spark/
           # Remove linker/debug artifacts not needed on the target Windows 7 netbook.
@@ -76,10 +83,16 @@ jobs:
           test -f dist/Spark/assets/settings.html
           ls -lh dist/Spark
 
+      - name: Create Release Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist/Spark/* -DestinationPath Spark-win32-Release.zip -CompressionLevel Optimal
+
       - name: Upload Spark Windows 32-bit artifact
         uses: actions/upload-artifact@v4
         with:
           name: Spark-win32-Release
-          path: dist/Spark/
-          compression-level: 9
+          path: Spark-win32-Release.zip
           if-no-files-found: error
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')

@@ -5,16 +5,16 @@
 <br><br>
 
 <p>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Release v1.2.0">
+  <a href="https://github.com/Artificial-Unintellegence/Spark-Browser/releases/latest">
+    <img src="https://img.shields.io/badge/Release-v1.2.0-facc15?style=for-the-badge" alt="Release v1.2.0">
   </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Direct Download Windows x86">
+  <a href="https://github.com/Artificial-Unintellegence/Spark-Browser/releases/download/v1.2.0/Spark-win32-Release.zip">
+    <img src="https://img.shields.io/badge/Platform-Windows%207--11%20(x86)-0284c7?style=for-the-badge" alt="Direct Download Windows x86">
   </a>
 </p>
 
 <p>
-  <a href="https://github.com"><b>⬇️ Direct Download v1.2.0 (Windows x86)</b></a> &nbsp;&bull;&nbsp;
+  <a href="https://github.com/Artificial-Unintellegence/Spark-Browser/releases/download/v1.2.0/Spark-win32-Release.zip"><b>⬇️ Direct Download v1.2.0 (Windows x86)</b></a> &nbsp;&bull;&nbsp;
   <a href="#-ui-preview"><b>UI Preview</b></a> &nbsp;&bull;&nbsp;
   <a href="#-architecture--features"><b>Features</b></a> &nbsp;&bull;&nbsp;
   <a href="#-performance-benchmarks"><b>Benchmarks</b></a> &nbsp;&bull;&nbsp;

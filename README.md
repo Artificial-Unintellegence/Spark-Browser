@@ -16,6 +16,14 @@
 
 ---
 
+## ⚡ What's New in v1.1
+
+* **Native Windows 7 Frameless Window Fix:** Eliminated the startup gray/white non-client border on Windows 7 Basic/Classic themes (`WM_NCCALCSIZE` + `WS_CAPTION` removal) with a crisp 1px perimeter hairline and 2px accent bar.
+* **Custom Glowing Lightning App Icon:** Multi-size (`16×16` to `256×256`) `spark.ico` embedded via `win/spark.rc` for the executable, taskbar, and window title bar.
+* **Built-In Settings Page (`spark://settings`):** Configure startup page, ad-blocker toggle, tab-suspension timeout, and theme preferences (`Dark`, `Light`, `Pale Moon`).
+* **Zero-Overhead 58px SVG Toolbar:** Replaced all emojis with crisp inline SVGs, added an active-tab top indicator, hover-only close buttons on background tabs for extra title space on `1024×600` screens, and a 2px bottom loading progress bar.
+* **Download Progress Pill:** Live compact download progress pill directly in the navigation strip with one-click access to your Downloads folder.
+
 ## 🖼️ UI Preview
 
 <div align="center">

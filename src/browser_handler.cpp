@@ -397,7 +397,7 @@ bool BrowserHandler::OnProcessMessageReceived(
     } else if (cmd == "reload") {
       tab_manager_.Reload();
     } else if (cmd == "goHome") {
-      tab_manager_.NavigateActive("https://google.com");
+      tab_manager_.NavigateActive(kNewTabUrl);
     } else if (cmd == "requestState") {
       toolbar_ready_ = true;
       cached_ram_mb_ = PlatformUtils::GetProcessRamMB();

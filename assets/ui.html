@@ -975,7 +975,7 @@
           ? "Ad Blocker Disabled (spark://settings)"
           : "Blocked Ads & Trackers";
         ramMbEl.textContent = String(state.ramMB || 0) + " MB";
-        homeBtn.title = "Home (" + (state.homeUrl || "https://google.com") + ")";
+        homeBtn.title = "Home (" + (state.homeUrl || "spark://newtab") + ")";
 
         maxBtn.innerHTML = state.isMaximized ? RESTORE_SVG : MAX_SVG;
 

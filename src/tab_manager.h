@@ -13,7 +13,7 @@ namespace spark {
 
 constexpr int kToolbarHeightPx = 58;
 constexpr int kDefaultAutoSuspendSeconds = 120;
-constexpr const char kDefaultHomeUrl[] = "https://google.com";
+constexpr const char kDefaultHomeUrl[] = "spark://newtab";
 constexpr const char kNewTabUrl[] = "spark://newtab";
 constexpr const char kSettingsUrl[] = "spark://settings";
 

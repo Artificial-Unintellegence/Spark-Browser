@@ -6,17 +6,14 @@
   <style>
     :root,
     html[data-theme="dark"] {
-      --bg-base: #0c0d10;
-      --bg-surface: #17191f;
-      --bg-elevated: #1f222b;
-      --border: #262a36;
-      --text-primary: #f1f3f8;
-      --text-muted: #8e95a5;
-      --accent: #ff6b2b;
-      --accent-soft: rgba(255, 107, 43, 0.14);
-      --green: #34d399;
-      --green-bg: #0f241f;
-      --green-border: #1d463b;
+      --bg-base: #111317;
+      --bg-surface: #181b21;
+      --bg-elevated: #21252e;
+      --border: #2a2f3a;
+      --text-primary: #f3f4f6;
+      --text-muted: #8b93a4;
+      --accent: #fbbf24;
+      --accent-glow: rgba(251, 191, 36, 0.35);
     }
 
     html[data-theme="light"] {
@@ -26,11 +23,8 @@
       --border: #d2d9e6;
       --text-primary: #141821;
       --text-muted: #5c667a;
-      --accent: #ff6b2b;
-      --accent-soft: rgba(255, 107, 43, 0.12);
-      --green: #059669;
-      --green-bg: #e6f6ef;
-      --green-border: #a7e3c9;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.25);
     }
 
     html[data-theme="palemoon"] {
@@ -41,10 +35,7 @@
       --text-primary: #e2e8f0;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --green: #34d399;
-      --green-bg: #0f2422;
-      --green-border: #1e4640;
+      --accent-glow: rgba(56, 189, 248, 0.28);
     }
 
     * {
@@ -68,51 +59,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 14px 20px 18px 20px;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-      min-height: 28px;
-    }
-
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 26px;
-      padding: 0 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-
-    .stat-pill svg {
-      width: 12px;
-      height: 12px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    .stat-sleep {
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      color: var(--green);
-    }
-
-    .stat-ram {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--accent);
+      padding: 20px;
     }
 
     /* Center hero */
@@ -122,40 +69,51 @@
       align-items: center;
       justify-content: center;
       margin: auto 0;
-      padding: 12px 0 24px 0;
+      padding: 16px 0;
     }
 
-    .wordmark {
-      font-size: 52px;
-      font-weight: 700;
-      letter-spacing: -1.5px;
-      line-height: 1;
-      margin-bottom: 22px;
+    .hero-bolt {
+      width: 54px;
+      height: 54px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 12px var(--accent-glow));
       user-select: none;
     }
 
-    .g-blue { color: #4285f4; }
-    .g-red { color: #ea4335; }
-    .g-yellow { color: #fbbc05; }
-    .g-green { color: #34a853; }
+    .wordmark {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      line-height: 1.05;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      user-select: none;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      user-select: none;
+    }
 
     .search-box {
       width: 100%;
-      max-width: 540px;
+      max-width: 520px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       height: 44px;
       padding: 0 16px;
-      border-radius: 22px;
+      border-radius: 10px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      transition: border-color 0.15s ease;
     }
 
     .search-box:focus-within {
       border-color: var(--accent);
-      background: var(--bg-surface);
     }
 
     .search-box svg {
@@ -177,182 +135,143 @@
       background: transparent !important;
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     #search-input::placeholder {
       color: var(--text-muted);
     }
 
-    .btn-row {
+    /* Quick-launch pill buttons */
+    .pills {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 28px;
-    }
-
-    .action-btn {
-      height: 32px;
-      padding: 0 16px;
-      border-radius: 8px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .action-btn:hover {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
-    }
-
-    /* Quick-launch cards */
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(130px, 165px));
+      justify-content: center;
       gap: 12px;
       width: 100%;
-      max-width: 700px;
-      justify-content: center;
+      max-width: 540px;
     }
 
-    .card {
-      display: flex;
+    .pill {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      justify-content: center;
+      gap: 9px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 9px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       text-decoration: none;
       color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .card:hover {
+    .pill:hover {
       background: var(--bg-elevated);
       border-color: var(--accent);
     }
 
-    .card-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      font-weight: 700;
-      font-size: 13px;
+    .pill svg {
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
     }
 
-    .ic-hn { background: #3b2010; color: #fb923c; border: 1px solid #6b3416; }
-    .ic-mdn { background: #10253f; color: #38bdf8; border: 1px solid #1e426f; }
-    .ic-wiki { background: #1e2430; color: #e2e8f0; border: 1px solid #354156; }
-    .ic-gh { background: #211a3b; color: #a78bfa; border: 1px solid #3c2e6b; }
-
-    .card-meta {
-      min-width: 0;
-    }
-
-    .card-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .card-sub {
-      font-size: 11px;
+    /* Bottom telemetry bar */
+    .footer-status {
+      text-align: center;
+      font-size: 12px;
       color: var(--text-muted);
-      margin-top: 1px;
+      padding-top: 12px;
+      user-select: none;
+    }
+
+    .footer-status .dot {
+      margin: 0 7px;
+      opacity: 0.7;
     }
   </style>
 </head>
 <body>
   <div class="page">
-    <div class="top-bar">
-      <div class="status-group">
-        <div class="stat-pill stat-sleep" id="pill-sleep">
-          <svg viewBox="0 0 24 24"><path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/></svg>
-          <span><span id="sleep-count">0</span> sleeping</span>
-        </div>
-        <div class="stat-pill stat-ram" id="pill-ram">
-          <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-          <span><span id="ram-used">0</span> / 500 MB</span>
-        </div>
-      </div>
-    </div>
+    <div></div>
 
     <div class="center">
-      <div class="wordmark" aria-label="Google">
-        <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
-      </div>
+      <svg class="hero-bolt" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M27.5 5L11 26.5H23.5L20.5 43L37 21.5H24.5L27.5 5Z"
+              stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"
+              fill="rgba(251, 191, 36, 0.14)" />
+      </svg>
+
+      <div class="wordmark">Spark</div>
+      <div class="tagline">Lightweight web browser for legacy systems &bull; v1.2.1</div>
 
       <form class="search-box" id="search-form">
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
         <input id="search-input" type="text" autocomplete="off" spellcheck="false"
-               placeholder="Search Google or type a URL" />
+               placeholder="Search Google or enter URL..." />
       </form>
 
-      <div class="btn-row">
-        <button class="action-btn" id="btn-search" type="button">Google Search</button>
-        <button class="action-btn" id="btn-lucky" type="button">I'm Feeling Lucky</button>
-      </div>
+      <div class="pills">
+        <a class="pill" href="https://www.google.com">
+          <svg viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.24-.92 2.29-1.96 2.99v2.48h3.17c1.86-1.71 2.93-4.23 2.93-7.21 0-.42-.04-.83-.11-1.24z"/>
+            <path fill="#34A853" d="M12.17 21.5c2.65 0 4.88-.88 6.5-2.38l-3.17-2.48c-.88.59-2 0.94-3.33.94-2.56 0-4.73-1.73-5.51-4.05H3.39v2.55c1.61 3.2 4.92 5.42 8.78 5.42z"/>
+            <path fill="#FBBC05" d="M6.66 13.53c-.2-.59-.31-1.22-.31-1.88s.11-1.29.31-1.88V7.22H3.39A9.82 9.82 0 002.35 11.65c0 1.59.38 3.09 1.04 4.43l3.27-2.55z"/>
+            <path fill="#EA4335" d="M12.17 5.72c1.44 0 2.74.5 3.76 1.47l2.82-2.82C17.04 2.78 14.82 1.8 12.17 1.8 8.31 1.8 5 4.02 3.39 7.22l3.27 2.55c.78-2.32 2.95-4.05 5.51-4.05z"/>
+          </svg>
+          <span>Google</span>
+        </a>
 
-      <div class="cards">
-        <a class="card" href="https://news.ycombinator.com">
-          <div class="card-icon ic-hn">Y</div>
-          <div class="card-meta">
-            <div class="card-title">Hacker News</div>
-            <div class="card-sub">news.ycombinator.com</div>
-          </div>
+        <a class="pill" href="https://youtube.com">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="4" fill="#ef4444"/>
+            <path d="M10 9.2L15.5 12L10 14.8V9.2Z" fill="#ffffff"/>
+          </svg>
+          <span>YouTube</span>
         </a>
-        <a class="card" href="https://developer.mozilla.org">
-          <div class="card-icon ic-mdn">M</div>
-          <div class="card-meta">
-            <div class="card-title">MDN Web Docs</div>
-            <div class="card-sub">developer.mozilla.org</div>
-          </div>
+
+        <a class="pill" href="https://github.com">
+          <svg viewBox="0 0 24 24" fill="#e5e7eb">
+            <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0112 6.84c.85 0 1.71.12 2.51.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.25 10.25 0 0022 12.23C22 6.58 17.52 2 12 2z"/>
+          </svg>
+          <span>GitHub</span>
         </a>
-        <a class="card" href="https://en.wikipedia.org">
-          <div class="card-icon ic-wiki">W</div>
-          <div class="card-meta">
-            <div class="card-title">Wikipedia</div>
-            <div class="card-sub">en.wikipedia.org</div>
-          </div>
-        </a>
-        <a class="card" href="https://github.com">
-          <div class="card-icon ic-gh">GH</div>
-          <div class="card-meta">
-            <div class="card-title">GitHub</div>
-            <div class="card-sub">github.com</div>
-          </div>
+
+        <a class="pill" href="spark://settings">
+          <svg viewBox="0 0 24 24" fill="#fbbf24">
+            <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.611 3.611 0 0112 15.6z"/>
+          </svg>
+          <span>Settings</span>
         </a>
       </div>
     </div>
 
-    <div></div>
+    <div class="footer-status" id="footer-status">
+      <span id="net-status">Connected</span>
+      <span class="dot">&bull;</span>
+      <span>Memory: <span id="ram-used">0</span> MB</span>
+      <span class="dot">&bull;</span>
+      <span>Sleeping tabs: <span id="sleep-count">0</span></span>
+    </div>
   </div>
 
   <script>
     (function () {
       const form = document.getElementById("search-form");
       const input = document.getElementById("search-input");
-      const searchBtn = document.getElementById("btn-search");
-      const luckyBtn = document.getElementById("btn-lucky");
       const sleepCountEl = document.getElementById("sleep-count");
       const ramUsedEl = document.getElementById("ram-used");
 
-      function resolveTarget(raw, lucky) {
+      function resolveTarget(raw) {
         const text = (raw || "").trim();
         if (!text) {
-          return "https://google.com";
+          return "https://www.google.com";
         }
         const lower = text.toLowerCase();
         if (lower.startsWith("http://") || lower.startsWith("https://") ||
@@ -363,25 +282,12 @@
             (text.indexOf(".") !== -1 || lower.startsWith("localhost"))) {
           return (lower.startsWith("localhost") ? "http://" : "https://") + text;
         }
-        return "https://www.google.com/search?q=" + encodeURIComponent(text) +
-          (lucky ? "&btnI=I" : "");
-      }
-
-      function go(lucky) {
-        window.location.href = resolveTarget(input.value, lucky);
+        return "https://www.google.com/search?q=" + encodeURIComponent(text);
       }
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
-        go(false);
-      });
-
-      searchBtn.addEventListener("click", function () {
-        go(false);
-      });
-
-      luckyBtn.addEventListener("click", function () {
-        go(true);
+        window.location.href = resolveTarget(input.value);
       });
 
       window.updateSparkNewTab = function (telemetry) {

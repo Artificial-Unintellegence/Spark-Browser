@@ -1,0 +1,4 @@
+// Application icon resource for Spark Browser (Windows 7+ taskbar, Alt+Tab, and shortcut).
+#define IDI_SPARK_ICON 101
+
+IDI_SPARK_ICON ICON "spark.ico"

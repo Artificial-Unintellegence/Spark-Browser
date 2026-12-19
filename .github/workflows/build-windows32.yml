@@ -1,0 +1,110 @@
+name: Build Spark (Windows 7 32-bit)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CEF_ARCHIVE: cef_binary_109.1.18+gf1c41e4+chromium-109.0.5414.120_windows32.tar.bz2
+  CEF_URL: https://spotifycdn.com
+
+jobs:
+  build-win32:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache CEF 109 Win32 SDK
+        id: cache-cef
+        uses: actions/cache@v4
+        with:
+          path: cef
+          key: cef-109.1.18-gf1c41e4-109.0.5414.120-win32
+
+      - name: Download and extract CEF 109 Win32 SDK
+        if: steps.cache-cef.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o "${CEF_ARCHIVE}" "${CEF_URL}"
+          mkdir -p cef
+          tar -xjf "${CEF_ARCHIVE}" --strip-components=1 -C cef
+          rm -f "${CEF_ARCHIVE}"
+
+      - name: Verify CEF Win32 SDK contents
+        shell: bash
+        run: |
+          test -f win/spark.ico
+          test -f win/spark.rc
+          test -f cef/CMakeLists.txt
+          test -f cef/Release/libcef.dll
+          test -f cef/Resources/icudtl.dat
+
+      - name: Configure CMake (MSVC Win32)
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A Win32 `
+            -DCEF_ROOT="${{ github.workspace }}/cef" `
+            -DCEF_RUNTIME_LIBRARY_FLAG="/MT" `
+            -DUSE_SANDBOX=OFF
+
+      - name: Build Release (x86)
+        run: cmake --build build --config Release --parallel
+
+      - name: Bundle standalone Release directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf dist Spark-win32-Release.zip
+          mkdir -p dist/Spark
+          cp -r build/Release/* dist/Spark/
+          find dist/Spark -maxdepth 1 \( -name "*.pdb" -o -name "*.lib" -o -name "*.exp" -o -name "*.ilk" \) -delete
+          test -f dist/Spark/Spark.exe
+          test -f dist/Spark/libcef.dll
+          test -f dist/Spark/chrome_elf.dll
+          test -f dist/Spark/resources.pak
+          test -f dist/Spark/icudtl.dat
+          test -d dist/Spark/locales
+          test -f dist/Spark/assets/ui.html
+          test -f dist/Spark/assets/newtab.html
+          test -f dist/Spark/assets/settings.html
+          ls -lh dist/Spark
+
+      - name: Create Release Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist/Spark/* -DestinationPath Spark-win32-Release.zip -CompressionLevel Optimal
+
+      - name: Upload Spark Windows 32-bit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Spark-win32-Release
+          path: Spark-win32-Release.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Spark-win32-Release.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Clean up old artifacts
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: python3 .github/scripts/clean_artifacts.py

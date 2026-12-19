@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>Spark</title>
+  <style>
+    :root,
+    html[data-theme="dark"] {
+      --bg-base: #0c0d10;
+      --bg-surface: #17191f;
+      --bg-elevated: #1f232c;
+      --bg-input: #0e1015;
+      --bg-tab: #12141a;
+      --bg-tab-hover: #1a1d26;
+      --bg-tab-active: #17191f;
+      --border-subtle: #232632;
+      --border-strong: #2f3444;
+      --text-primary: #f1f3f8;
+      --text-secondary: #a1a8b8;
+      --text-muted: #6c7385;
+      --accent: #ff6b2b;
+      --accent-soft: rgba(255, 107, 43, 0.14);
+      --accent-border: rgba(255, 107, 43, 0.45);
+      --green: #34d399;
+      --green-bg: #102620;
+      --green-border: #1e4a3d;
+      --close-bg: #261519;
+      --close-border: #47222b;
+      --close-fg: #f87171;
+      --menu-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #e7ebf2;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f4f9;
+      --bg-input: #f3f5fa;
+      --bg-tab: #dfe4ee;
+      --bg-tab-hover: #eaeef5;
+      --bg-tab-active: #ffffff;
+      --border-subtle: #d0d7e3;
+      --border-strong: #bcc6d8;
+      --text-primary: #141821;
+      --text-secondary: #475266;
+      --text-muted: #707b91;
+      --accent: #ff6b2b;
+      --accent-soft: rgba(255, 107, 43, 0.12);
+      --accent-border: rgba(255, 107, 43, 0.55);
+      --green: #059669;
+      --green-bg: #e6f6ef;
+      --green-border: #a7e3c9;
+      --close-bg: #fdeaea;
+      --close-border: #f5c2c2;
+      --close-fg: #dc2626;
+      --menu-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    }
+
+    html[data-theme="palemoon"] {
+      --bg-base: #0b0f17;
+      --bg-surface: #141d2e;
+      --bg-elevated: #1c283e;
+      --bg-input: #0a0e14;
+      --bg-tab: #0f141e;
+      --bg-tab-hover: #141c2b;
+      --bg-tab-active: #141d2e;
+      --border-subtle: #1b2436;
+      --border-strong: #263248;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.5);
+      --green: #34d399;
+      --green-bg: #102a24;
+      --green-border: #1d4a3f;
+      --close-bg: #23141b;
+      --close-border: #3f202c;
+      --close-fg: #f87171;
+      --menu-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 58px;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body.menu-open {
+      height: auto;
+      min-height: 58px;
+      overflow: visible;
+    }
+
+    .chrome {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 58px;
+      background: var(--bg-base);
+      border-top: 1px solid var(--border-strong);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .chrome.is-loading {
+      border-bottom: 2px solid var(--accent);
+    }
+
+    /* Row 1: Tab Strip (30px) */
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 5px 0 6px;
+      gap: 5px;
+      background: var(--bg-base);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo svg {
+      height: 22px;
+      width: auto;
+      display: block;
+    }
+
+    .tabs-scroll {
+      display: flex;
+      align-items: flex-end;
+      height: 30px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex: 1;
+      min-width: 0;
+      padding-top: 4px;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 25px;
+      min-width: 72px;
+      max-width: 172px;
+      padding: 0 6px 0 8px;
+      border-radius: 6px 6px 0 0;
+      background: var(--bg-tab);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-bottom: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab:hover {
+      background: var(--bg-tab-hover);
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      background: var(--bg-tab-active);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .tab:not(.active) .tab-close {
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+    }
+
+    .tab:hover .tab-close,
+    .tab.active .tab-close {
+      opacity: 1;
+      width: 15px;
+    }
+
+    .tab.sleeping {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .tab-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .tab.active .tab-icon {
+      color: var(--accent);
+    }
+
+    .tab.sleeping .tab-icon {
+      color: var(--green);
+    }
+
+    .tab-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    .tab-loading-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .tab.loading .tab-icon {
+      display: none;
+    }
+
+    .tab.loading .tab-loading-dot {
+      display: inline-block;
+    }
+
+    .tab-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+
+    .tab-idle {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0 4px;
+      height: 14px;
+      line-height: 14px;
+      border-radius: 4px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+      flex-shrink: 0;
+    }
+
+    .tab-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-close svg {
+      width: 10px;
+      height: 10px;
+      fill: currentColor;
+    }
+
+    .tab-close:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .new-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .new-tab-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .new-tab-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .drag-spacer {
+      flex: 1;
+      min-width: 16px;
+      height: 100%;
+    }
+
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .win-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 25px;
+      height: 21px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .win-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    .win-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .win-btn.close {
+      background: var(--close-bg);
+      border-color: var(--close-border);
+      color: var(--close-fg);
+    }
+
+    .win-btn.close:hover {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    /* Row 2: Navigation & Omnibox (28px) */
+    .nav-strip {
+      display: flex;
+      align-items: center;
+      height: 27px;
+      padding: 0 6px;
+      gap: 4px;
+      background: var(--bg-surface);
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 21px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .nav-btn:disabled {
+      color: var(--text-muted);
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .nav-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .omnibox-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 21px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 0 10px;
+      min-width: 120px;
+    }
+
+    .omnibox-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .lock-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    .lock-icon.internal {
+      color: var(--accent);
+    }
+
+    .lock-icon.insecure {
+      color: var(--text-muted);
+    }
+
+    .lock-icon svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    #omnibox,
+    #omnibox:focus,
+    #omnibox:focus-visible {
+      width: 100%;
+      height: 17px;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      -webkit-appearance: none !important;
+      background: transparent !important;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+    }
+
+    #omnibox::placeholder {
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-ads {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .pill-ads.disabled {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .pill-ads svg,
+    .pill-dl svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .pill-ram {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .ram-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .pill-dl {
+      display: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      cursor: pointer;
+      max-width: 145px;
+    }
+
+    .pill-dl.visible {
+      display: flex;
+    }
+
+    .pill-dl.done {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .dl-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 76px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 21px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .menu-btn:hover,
+    .menu-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .menu-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    /* Dropdown Menu */
+    .menu-dropdown {
+      display: none;
+      position: fixed;
+      top: 56px;
+      right: 6px;
+      width: 204px;
+      padding: 5px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--menu-shadow);
+      z-index: 999;
+    }
+
+    .menu-dropdown.open {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      height: 30px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-elevated);
+    }
+
+    .menu-item svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .menu-item:hover svg {
+      fill: var(--accent);
+    }
+
+    .menu-label {
+      flex: 1;
+    }
+
+    .menu-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .menu-sep {
+      height: 1px;
+      margin: 2px 4px;
+      background: var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <div class="tab-strip" id="tab-strip">
+      <div class="brand-logo" title="Spark Browser">
+        <svg viewBox="0 0 84 26" xmlns="http://www.w3.org/2000/svg" aria-label="Spark">
+          <defs>
+            <linearGradient id="sparkBoltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="40%" stop-color="#facc15" />
+              <stop offset="100%" stop-color="#ff8c00" />
+            </linearGradient>
+          </defs>
+          <rect x="0.5" y="0.5" width="83" height="25" rx="6" fill="#13161d" stroke="#2c3140" />
+          <path d="M16 3.5L8.5 14h5l-1.5 8.5L20 11.5h-5L16 3.5z" fill="url(#sparkBoltGrad)" />
+          <text x="14.5" y="14.3" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="4.6" font-weight="800" fill="#111318">spark</text>
+          <text x="27" y="16.8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#facc15" letter-spacing="0.2">Spark</text>
+        </svg>
+      </div>
+
+      <div class="tabs-scroll" id="tabs-scroll">
+        <button class="new-tab-btn" id="btn-new-tab" title="New Tab (Ctrl+T)">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        </button>
+        <div class="drag-spacer" id="drag-spacer"></div>
+      </div>
+
+      <div class="win-controls">
+        <button class="win-btn" id="btn-min" title="Minimize">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14v2H5z"/></svg>
+        </button>
+        <button class="win-btn" id="btn-max" title="Maximize / Restore">
+          <svg viewBox="0 0 24 24"><path d="M5 5v14h14V5H5zm12 12H7V7h10v10z"/></svg>
+        </button>
+        <button class="win-btn close" id="btn-close" title="Close Spark">
+          <svg viewBox="0 0 24 24"><path d="M18.3 5.71L12 12l6.3 6.29-1.41 1.41L10.59 13.41 4.29 19.7 2.88 18.29 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.29-6.3z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-strip">
+      <button class="nav-btn" id="btn-back" title="Back (Alt+Left)" disabled>
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <button class="nav-btn" id="btn-forward" title="Forward (Alt+Right)" disabled>
+        <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+      </button>
+      <button class="nav-btn" id="btn-reload" title="Reload (F5)">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+      <button class="nav-btn" id="btn-home" title="Home">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </button>
+
+      <div class="omnibox-wrap">
+        <span class="lock-icon internal" id="lock-icon">
+          <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        </span>
+        <input id="omnibox" type="text" spellcheck="false" autocomplete="off"
+               placeholder="Search Google or enter URL (Ctrl+L)..." />
+      </div>
+
+      <div class="pill pill-ads" id="ad-pill" title="Blocked Ads & Trackers">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        <span id="ad-count">0</span>
+      </div>
+
+      <div class="pill pill-ram" id="ram-pill" title="Total Spark Working Set RAM">
+        <span class="ram-dot"></span>
+        <span id="ram-mb">0 MB</span>
+      </div>
+
+      <button class="pill pill-dl" id="dl-pill" type="button" title="Open Downloads Folder">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        <span class="dl-name" id="dl-name"></span>
+        <span id="dl-pct">0%</span>
+      </button>
+
+      <button class="menu-btn" id="btn-menu" type="button" title="Menu">
+        <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu-dropdown" id="menu-dropdown" role="menu">
+    <button class="menu-item" id="menu-newtab" type="button">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      <span class="menu-label">New Tab</span>
+    </button>
+    <button class="menu-item" id="menu-theme" type="button">
+      <svg id="menu-theme-icon" viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zM2 13h2a1 1 0 100-2H2a1 1 0 100 2zm18 0h2a1 1 0 100-2h-2a1 1 0 100 2zM11 2v2a1 1 0 102 0V2a1 1 0 10-2 0zm0 18v2a1 1 0 102 0v-2a1 1 0 10-2 0z"/></svg>
+      <span class="menu-label" id="menu-theme-label">Light Mode</span>
+      <span class="menu-badge" id="menu-theme-badge">Dark</span>
+    </button>
+    <button class="menu-item" id="menu-downloads" type="button">
+      <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      <span class="menu-label">Downloads</span>
+    </button>
+    <div class="menu-sep"></div>
+    <button class="menu-item" id="menu-settings" type="button">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z"/></svg>
+      <span class="menu-label">Settings</span>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      const tabsScroll = document.getElementById("tabs-scroll");
+      const dragSpacer = document.getElementById("drag-spacer");
+      const newTabBtn = document.getElementById("btn-new-tab");
+      const minBtn = document.getElementById("btn-min");
+      const maxBtn = document.getElementById("btn-max");
+      const closeBtn = document.getElementById("btn-close");
+      const backBtn = document.getElementById("btn-back");
+      const forwardBtn = document.getElementById("btn-forward");
+      const reloadBtn = document.getElementById("btn-reload");
+      const homeBtn = document.getElementById("btn-home");
+      const lockIcon = document.getElementById("lock-icon");
+      const omnibox = document.getElementById("omnibox");
+      const adPill = document.getElementById("ad-pill");
+      const adCountEl = document.getElementById("ad-count");
+      const ramMbEl = document.getElementById("ram-mb");
+      const dlPill = document.getElementById("dl-pill");
+      const dlNameEl = document.getElementById("dl-name");
+      const dlPctEl = document.getElementById("dl-pct");
+      const menuBtn = document.getElementById("btn-menu");
+      const menuDropdown = document.getElementById("menu-dropdown");
+      const menuNewTab = document.getElementById("menu-newtab");
+      const menuTheme = document.getElementById("menu-theme");
+      const menuThemeLabel = document.getElementById("menu-theme-label");
+      const menuThemeBadge = document.getElementById("menu-theme-badge");
+      const menuDownloads = document.getElementById("menu-downloads");
+      const menuSettings = document.getElementById("menu-settings");
+
+      const LOCK_SVG = '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>';
+      const SPARK_SVG = '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
+      const GLOBE_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A8.007 8.007 0 015.07 16zm2.95-8H5.07a8.007 8.007 0 014.33-3.56A15.65 15.65 0 008.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.26 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>';
+      const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/></svg>';
+      const TAB_CLOSE_SVG = '<svg viewBox="0 0 24 24"><path d="M18.3 5.71L12 12l6.3 6.29-1.41 1.41L10.59 13.41 4.29 19.7 2.88 18.29 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.29-6.3z"/></svg>';
+      const MAX_SVG = '<svg viewBox="0 0 24 24"><path d="M5 5v14h14V5H5zm12 12H7V7h10v10z"/></svg>';
+      const RESTORE_SVG = '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7V7zm2 2v6h6V9H9zm-4-6h10v2H5v10H3V3h2z"/></svg>';
+
+      let menuOpen = false;
+
+      function bridge() {
+        return window.spark || null;
+      }
+
+      function applyTheme(theme) {
+        const t = (theme === "light" || theme === "palemoon") ? theme : "dark";
+        document.documentElement.setAttribute("data-theme", t);
+        if (t === "dark") {
+          menuThemeLabel.textContent = "Light Mode";
+          menuThemeBadge.textContent = "Dark";
+        } else if (t === "light") {
+          menuThemeLabel.textContent = "Dark Mode";
+          menuThemeBadge.textContent = "Light";
+        } else {
+          menuThemeLabel.textContent = "Dark Mode";
+          menuThemeBadge.textContent = "Pale Moon";
+        }
+      }
+
+      function openMenu() {
+        if (menuOpen) return;
+        menuOpen = true;
+        document.body.classList.add("menu-open");
+        menuDropdown.classList.add("open");
+        menuBtn.classList.add("active");
+        const rect = menuDropdown.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        if (bridge()) {
+          bridge().setMenuOpen(
+            true,
+            Math.floor(rect.left * dpr),
+            Math.floor(rect.top * dpr),
+            Math.ceil(rect.width * dpr),
+            Math.ceil(rect.height * dpr)
+          );
+        }
+      }
+
+      window.closeMenu = function (skipIpc) {
+        if (!menuOpen) return;
+        menuOpen = false;
+        menuDropdown.classList.remove("open");
+        menuBtn.classList.remove("active");
+        document.body.classList.remove("menu-open");
+        if (!skipIpc && bridge()) {
+          bridge().setMenuOpen(false, 0, 0, 0, 0);
+        }
+      };
+
+      menuBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (menuOpen) {
+          window.closeMenu(false);
+        } else {
+          openMenu();
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        if (menuOpen && !menuDropdown.contains(e.target) && e.target !== menuBtn) {
+          window.closeMenu(false);
+        }
+      });
+
+      window.addEventListener("blur", function () {
+        if (menuOpen) window.closeMenu(false);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && menuOpen) {
+          window.closeMenu(false);
+        }
+      });
+
+      menuNewTab.addEventListener("click", function () {
+        window.closeMenu(false);
+        if (bridge()) bridge().newTab("");
+      });
+
+      menuTheme.addEventListener("click", function () {
+        window.closeMenu(false);
+        if (bridge()) bridge().toggleTheme();
+      });
+
+      menuDownloads.addEventListener("click", function () {
+        window.closeMenu(false);
+        if (bridge()) bridge().openDownloadsFolder();
+      });
+
+      menuSettings.addEventListener("click", function () {
+        window.closeMenu(false);
+        if (bridge()) bridge().openSettings();
+      });
+
+      dlPill.addEventListener("click", function () {
+        if (bridge()) bridge().openDownloadsFolder();
+      });
+
+      newTabBtn.addEventListener("click", function () {
+        if (bridge()) bridge().newTab("");
+      });
+
+      minBtn.addEventListener("click", function () {
+        if (bridge()) bridge().minimizeWindow();
+      });
+
+      maxBtn.addEventListener("click", function () {
+        if (bridge()) bridge().maximizeWindow();
+      });
+
+      closeBtn.addEventListener("click", function () {
+        if (bridge()) bridge().closeWindow();
+      });
+
+      dragSpacer.addEventListener("mousedown", function (e) {
+        if (e.button === 0 && bridge()) {
+          bridge().startDrag();
+        }
+      });
+
+      dragSpacer.addEventListener("dblclick", function () {
+        if (bridge()) bridge().maximizeWindow();
+      });
+
+      backBtn.addEventListener("click", function () {
+        if (bridge()) bridge().goBack();
+      });
+
+      forwardBtn.addEventListener("click", function () {
+        if (bridge()) bridge().goForward();
+      });
+
+      reloadBtn.addEventListener("click", function () {
+        if (bridge()) bridge().reload();
+      });
+
+      homeBtn.addEventListener("click", function () {
+        if (bridge()) bridge().goHome();
+      });
+
+      omnibox.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = omnibox.value;
+          omnibox.blur();
+          if (bridge()) bridge().navigate(val);
+        }
+      });
+
+      omnibox.addEventListener("focus", function () {
+        omnibox.select();
+      });
+
+      window.focusOmnibox = function () {
+        omnibox.focus();
+        omnibox.select();
+      };
+
+      function updateSecurityIcon(url) {
+        if (!url || url.indexOf("spark://") === 0) {
+          lockIcon.className = "lock-icon internal";
+          lockIcon.innerHTML = SPARK_SVG;
+        } else if (url.indexOf("https://") === 0) {
+          lockIcon.className = "lock-icon";
+          lockIcon.innerHTML = LOCK_SVG;
+        } else {
+          lockIcon.className = "lock-icon insecure";
+          lockIcon.innerHTML = GLOBE_SVG;
+        }
+      }
+
+      window.updateBrowserUI = function (state) {
+        if (!state) return;
+
+        applyTheme(state.theme || "dark");
+
+        backBtn.disabled = !state.canGoBack;
+        forwardBtn.disabled = !state.canGoForward;
+        adCountEl.textContent = String(state.blockedCount || 0);
+        adPill.classList.toggle("disabled", state.adblockEnabled === false);
+        adPill.title = (state.adblockEnabled === false)
+          ? "Ad Blocker Disabled (spark://settings)"
+          : "Blocked Ads & Trackers";
+        ramMbEl.textContent = String(state.ramMB || 0) + " MB";
+        homeBtn.title = "Home (" + (state.homeUrl || "spark://newtab") + ")";
+
+        maxBtn.innerHTML = state.isMaximized ? RESTORE_SVG : MAX_SVG;
+
+        if (state.download && state.download.visible) {
+          dlPill.classList.add("visible");
+          dlPill.classList.toggle("done", !!state.download.complete);
+          dlNameEl.textContent = state.download.filename || "download";
+          dlPctEl.textContent = state.download.complete
+            ? "Done"
+            : String(state.download.percent || 0) + "%";
+          dlPill.title = (state.download.filename || "Download") +
+            (state.download.complete ? " - Complete (Click to open Downloads)"
+              : " - " + String(state.download.percent || 0) + "%");
+        } else {
+          dlPill.classList.remove("visible");
+        }
+
+        if (document.activeElement !== omnibox) {
+          omnibox.value = state.activeUrl || "";
+        }
+        updateSecurityIcon(state.activeUrl || "");
+
+        while (tabsScroll.firstChild && tabsScroll.firstChild !== newTabBtn) {
+          tabsScroll.removeChild(tabsScroll.firstChild);
+        }
+
+        const tabs = Array.isArray(state.tabs) ? state.tabs : [];
+        const activeLoading = tabs.some(function (t) { return t.isActive && t.isLoading; });
+        document.querySelector(".chrome").classList.toggle("is-loading", activeLoading);
+        for (let i = 0; i < tabs.length; i++) {
+          const t = tabs[i];
+          const el = document.createElement("div");
+          el.className = "tab" +
+            (t.isActive ? " active" : "") +
+            (t.isSleeping ? " sleeping" : "") +
+            (t.isLoading ? " loading" : "");
+          el.title = (t.title || "") +
+            (t.isSleeping ? " (Sleeping " + (t.idleMinutes || 2) + "m - click to wake)" : "");
+
+          const iconSpan = document.createElement("span");
+          iconSpan.className = "tab-icon";
+          if (t.isSleeping) {
+            iconSpan.innerHTML = MOON_SVG;
+          } else if (t.url && t.url.indexOf("spark://") === 0) {
+            iconSpan.innerHTML = SPARK_SVG;
+          } else {
+            iconSpan.innerHTML = GLOBE_SVG;
+          }
+          el.appendChild(iconSpan);
+
+          const dot = document.createElement("span");
+          dot.className = "tab-loading-dot";
+          el.appendChild(dot);
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "tab-title";
+          titleSpan.textContent = t.title || "New Tab";
+          el.appendChild(titleSpan);
+
+          if (t.isSleeping) {
+            const idleBadge = document.createElement("span");
+            idleBadge.className = "tab-idle";
+            idleBadge.textContent = String(t.idleMinutes || 2) + "m";
+            el.appendChild(idleBadge);
+          }
+
+          const tabCloseBtn = document.createElement("button");
+          tabCloseBtn.className = "tab-close";
+          tabCloseBtn.title = "Close Tab (Ctrl+W)";
+          tabCloseBtn.innerHTML = TAB_CLOSE_SVG;
+          tabCloseBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (bridge()) bridge().closeTab(t.id);
+          });
+          el.appendChild(tabCloseBtn);
+
+          el.addEventListener("click", function () {
+            if (bridge()) bridge().selectTab(t.id);
+          });
+
+          tabsScroll.insertBefore(el, newTabBtn);
+        }
+      };
+
+      document.addEventListener("DOMContentLoaded", function () {
+        if (bridge()) bridge().requestState();
+      });
+    })();
+  </script>
+</body>
+</html>
